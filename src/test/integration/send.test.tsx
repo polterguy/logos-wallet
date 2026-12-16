@@ -150,3 +150,30 @@ it('explains why sending is off while offline', async () => {
   await fill(bob.publicKey, '1');
   expect(await screen.findByText(/didn't answer/)).toBeTruthy();
 });
+
+it('doesn’t say "nothing left" when the server took the transfer and then went down', async () => {
+  const { l, bob } = await start();
+  server.use(
+    http.post(`${HOME}/transfers`, async ({ request }) => {
+      const { signature: _s, ...f } = (await request.json()) as Record<string, string>;
+      const e = l.push(
+        payloads.transfer({
+          economy: l.id,
+          ...(f as { sender: string; recipient: string; amount: string; nonce: string }),
+        }),
+        [l.founder],
+      );
+      server.use(http.get(`${HOME}/economy`, () => HttpResponse.error()));
+      return HttpResponse.json({ operation: e.operation, sequence: e.sequence, hash: e.hash });
+    }),
+  );
+  await renderApp(<SendScreen />);
+  await fill(bob.publicKey, '1');
+  await fireEvent.press(await screen.findByTestId('confirm-sign'));
+  await waitFor(() =>
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/wallet/sent',
+      params: expect.objectContaining({ certain: 'no' }),
+    }),
+  );
+});

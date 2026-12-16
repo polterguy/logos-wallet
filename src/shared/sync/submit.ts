@@ -1,6 +1,6 @@
 import type { payloads } from '@/core';
 import { write } from '@/shared/api/client';
-import { LogosError } from '@/shared/api/errors';
+import { BlockedEconomyError, LogosError, NotHomeError, OfflineError } from '@/shared/api/errors';
 import { written } from '@/shared/api/logos';
 import { assertOnline } from '@/shared/api/online';
 import {
@@ -10,7 +10,7 @@ import {
   type EconomyRow,
   type EntryRow,
 } from '@/shared/db/economies';
-import { MAIN_KEY, signWith, type KeyRef } from '@/shared/keys';
+import { KeyUnavailableError, MAIN_KEY, signWith, SigningCancelledError, type KeyRef } from '@/shared/keys';
 import { syncEconomy } from './engine';
 
 type Built = ReturnType<typeof payloads.transfer>;
@@ -23,6 +23,21 @@ export class UnknownOutcomeError extends Error {
     );
     this.name = 'UnknownOutcomeError';
   }
+}
+
+/**
+ * True only when nothing can have reached the ledger: the server said no, or the app stopped before sending. Anything
+ * else may have landed, so nobody may be told that nothing left, and no record of it may be dropped.
+ */
+export function certainlyNotSent(e: unknown): boolean {
+  return (
+    (e instanceof LogosError && e.refused) ||
+    e instanceof OfflineError ||
+    e instanceof NotHomeError ||
+    e instanceof BlockedEconomyError ||
+    e instanceof SigningCancelledError ||
+    e instanceof KeyUnavailableError
+  );
 }
 
 export type Submitted = { entry: EntryRow; economy: EconomyRow };
@@ -95,21 +110,17 @@ async function deliver(
       : listEntries(economy.id, 'desc', 200).find(match);
   try {
     const reply = written(await write(economy, path, body));
-    if (!same(reply))
-      throw new Error('The server answered about a different operation. Check History before trying again.');
+    if (!same(reply)) throw new Error('The server answered about a different operation.');
   } catch (e) {
-    if (e instanceof LogosError && !e.refused) {
-      // No answer is not a no. The ledger decides.
-      const landed = await syncEconomy(economy.id).then(find, () => undefined);
-      if (landed) return { entry: landed, economy: required(economy.id) };
-      throw new UnknownOutcomeError(economy.name);
+    if (certainlyNotSent(e)) {
+      // A moved economy, a used nonce: catch up, so the next try starts from what is true now.
+      if (e instanceof LogosError && e.kind === 'conflict')
+        await syncEconomy(economy.id).catch(() => undefined);
+      throw e;
     }
-    // A moved economy, a used nonce: catch up, so the next try starts from what is true now.
-    if (e instanceof LogosError && e.kind === 'conflict')
-      await syncEconomy(economy.id).catch(() => undefined);
-    throw e;
+    // No clear answer is not a no. The ledger decides below.
   }
-  await syncEconomy(economy.id);
+  await syncEconomy(economy.id).catch(() => undefined);
   const entry = find();
   if (!entry) throw new UnknownOutcomeError(economy.name);
   return { entry, economy: required(economy.id) };

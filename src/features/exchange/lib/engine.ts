@@ -1,5 +1,4 @@
 import { createSecret, payloads } from '@/core';
-import { LogosError } from '@/shared/api/errors';
 import { logos } from '@/shared/api/logos';
 import { getEconomy, listEntries, type EconomyRow } from '@/shared/db/economies';
 import {
@@ -13,24 +12,17 @@ import {
   type TradeStatus,
   type Watch,
 } from '@/shared/db/trades';
-import {
-  deleteSecret,
-  getPublicKey,
-  hasSecret,
-  readSecret,
-  saveSecret,
-  SigningCancelledError,
-} from '@/shared/keys';
+import { deleteSecret, getPublicKey, hasSecret, readSecret, saveSecret } from '@/shared/keys';
 import { dealJson, encodeDeal, type DealLink } from '@/shared/lib/deal';
 import { earn } from '@/shared/lib/progress';
 import { now } from '@/shared/lib/time';
 import {
   locksFrom,
+  certainlyNotSent,
   settle,
   submit,
   syncEconomy,
   takeRestoredTrades,
-  UnknownOutcomeError,
   verifiedState,
   walletIn,
   type LedgerLock,
@@ -121,11 +113,8 @@ async function lockWith(row: Parameters<typeof insertTrade>[0], built: Draft['bu
     updateTrade(row.hashlock, { status: 'waiting' });
     return done;
   } catch (e) {
-    const certain = e instanceof SigningCancelledError || (e instanceof LogosError && e.refused);
-    // After silence the row stays: the next sync finds out whether the lock landed.
-    if (certain) deleteTrade(row.hashlock);
-    else if (!(e instanceof UnknownOutcomeError) && !verifiedState(row.my_economy)?.locks.has(built.id))
-      deleteTrade(row.hashlock);
+    // Anything short of a clear no keeps the row: the next sync finds out whether the lock landed.
+    if (certainlyNotSent(e)) deleteTrade(row.hashlock);
     throw e;
   }
 }

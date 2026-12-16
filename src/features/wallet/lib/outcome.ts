@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { errorText, LogosError } from '@/shared/api/errors';
 import type { EconomyRow } from '@/shared/db/economies';
 import { hostOf } from '@/shared/lib/format';
-import { UnknownOutcomeError, type Submitted } from '@/shared/sync';
+import { certainlyNotSent, type Submitted } from '@/shared/sync';
 
 /** Where every transfer ends: the Sent or Not sent screen (frontend.md 11.3). */
 export const showSent = (r: Submitted) =>
@@ -15,7 +15,7 @@ export function showNotSent(e: unknown, t: { economy: EconomyRow; to: string; am
     amount: t.amount,
     reason: errorText(e),
     // A refusal is certain. After silence, the app may not promise that nothing left.
-    certain: e instanceof UnknownOutcomeError ? 'no' : 'yes',
+    certain: certainlyNotSent(e) ? 'yes' : 'no',
   };
   if (e instanceof LogosError && e.status)
     params.said = `${e.status} · ${e.detail || hostOf(t.economy.home)}`;

@@ -1,6 +1,6 @@
 export * from './engine';
 export * from './hooks';
-export { settle, signPayload, submit, UnknownOutcomeError, type Submitted } from './submit';
+export { certainlyNotSent, settle, signPayload, submit, UnknownOutcomeError, type Submitted } from './submit';
 export { walletHistory, balanceSeries, type HistoryItem } from './history';
 export { finishRestore, rememberRestored, takeRestoredTrades } from './restore';
 export * from './rates';

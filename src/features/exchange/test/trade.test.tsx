@@ -287,6 +287,25 @@ describe('maker', () => {
     expect(await advance(draft.deal.hashlock)).toBe('waiting');
   });
 
+  it('keeps the trade and its secret when the lock was accepted and the server then went down', async () => {
+    const m = await market('alice');
+    const draft = await prepareDeal(m.terms());
+    let down = false;
+    server.use(
+      http.post(`${A}/locks`, () => {
+        const e = m.alpha.push(draft.built, [m.alice]);
+        down = true;
+        return HttpResponse.json({ lock: e.operation, sequence: e.sequence, hash: e.hash });
+      }),
+      http.get(`${A}/economy`, () => (down ? HttpResponse.error() : HttpResponse.json(m.alpha.info()))),
+    );
+    await expect(lockFirst(draft)).rejects.toThrow(/can't tell yet/);
+    expect(getTrade(draft.deal.hashlock)?.status).toBe('preparing');
+    expect(hasSecret(draft.deal.hashlock)).toBe(true);
+    down = false;
+    expect(await advance(draft.deal.hashlock)).toBe('waiting');
+  });
+
   it('forgets the trade when the lock was certainly refused', async () => {
     const m = await market('alice');
     const draft = await prepareDeal(m.terms());
