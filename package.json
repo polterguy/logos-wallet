@@ -1,7 +1,7 @@
 {
   "name": "logos-wallet",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "src/entry.ts",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",

@@ -1,4 +1,3 @@
-import 'react-native-get-random-values';
 import '../../global.css';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
