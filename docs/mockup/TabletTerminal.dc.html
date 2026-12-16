@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tablet, landscape: three panes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1366px;height:1024px;box-sizing:border-box;background:#0A0D13;font-family:Inter,system-ui,sans-serif;color:#ECF1F6;position:relative;overflow:hidden">
+<div style="display:flex;gap:12px;padding:12px;box-sizing:border-box;height:1024px"><nav aria-label="Main" style="width:76px;flex:none;display:flex;flex-direction:column;gap:6px;padding:10px 6px;box-sizing:border-box;border-radius:26px;background:rgba(30,39,54,.46);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)"><div style="width:44px;height:44px;margin:4px auto 14px;border-radius:14px;background:#27C3E8;color:#03161D;display:flex;align-items:center;justify-content:center;font:700 24px 'Space Grotesk',sans-serif">λ</div><a href="Main.dc.html" aria-label="Wallet" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:18px;text-decoration:none;color:#8B97A8;background:transparent;font:600 11px Inter,sans-serif"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Wallet</a><a href="Markets.dc.html" aria-label="Markets" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:18px;text-decoration:none;color:#27C3E8;background:rgba(39,195,232,.14);font:600 11px Inter,sans-serif"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Markets</a><a href="Proposals.dc.html" aria-label="Govern" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:18px;text-decoration:none;color:#8B97A8;background:transparent;font:600 11px Inter,sans-serif"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></svg>Govern</a><a href="LiveLedger.dc.html" aria-label="Ledger" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:18px;text-decoration:none;color:#8B97A8;background:transparent;font:600 11px Inter,sans-serif"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Ledger</a><a href="Settings.dc.html" aria-label="Settings" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:18px;text-decoration:none;color:#8B97A8;background:transparent;font:600 11px Inter,sans-serif"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>Settings</a></nav><div style="width:390px;height:1000px;flex:none;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.08)"><dc-import name="Markets" frame-w="390" frame-h="1000" hide-tab="{{ true }}" hint-size="390px,1000px"></dc-import></div><div style="width:450px;height:1000px;flex:none;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.08)"><dc-import name="Rates" frame-w="450" frame-h="1000" hide-tab="{{ true }}" hint-size="450px,1000px"></dc-import></div><div style="width:390px;height:1000px;flex:none;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.08)"><dc-import name="LiveLedger" frame-w="390" frame-h="1000" hide-tab="{{ true }}" hint-size="390px,1000px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1366, "height": 1024}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

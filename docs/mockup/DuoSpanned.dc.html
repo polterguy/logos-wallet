@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dual screen, spanned: one app on each side of the hinge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1108px;height:720px;box-sizing:border-box;background:#0A0D13;font-family:Inter,system-ui,sans-serif;color:#ECF1F6;position:relative;overflow:hidden">
+<div style="display:flex;height:720px"><div style="width:540px;height:720px;flex:none;border-radius:0;overflow:hidden;border:1px solid rgba(255,255,255,.08)"><dc-import name="Main" frame-w="540" frame-h="720" hide-tab="{{ false }}" hint-size="540px,720px"></dc-import></div><div aria-hidden="true" style="width:28px;flex:none;background:#000;display:flex;align-items:center;justify-content:center"><div style="width:4px;height:60px;border-radius:2px;background:#222"></div></div><div style="width:540px;height:720px;flex:none;border-radius:0;overflow:hidden;border:1px solid rgba(255,255,255,.08)"><dc-import name="TradeDetail" frame-w="540" frame-h="720" hide-tab="{{ true }}" hint-size="540px,720px"></dc-import></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1108, "height": 720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

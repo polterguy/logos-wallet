@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:390px;height:100px;box-sizing:border-box;padding:0 16px 26px;display:flex;align-items:flex-end;font-family:Inter,system-ui,sans-serif">
+<nav aria-label="Main" style="position:relative;width:358px;height:64px;box-sizing:border-box;padding:6px 8px;display:flex;align-items:center;border-radius:32px;background:var(--glass, rgba(19,25,34,.74));backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid var(--line, #222B39);box-shadow:var(--float, 0 18px 40px -12px rgba(20,23,26,.28))">
+<span aria-hidden="true" style="position:absolute;top:6px;left:{{pillLeft}};width:68.4px;height:52px;border-radius:26px;background:var(--accent-soft, #0D2B38);transition:left .42s cubic-bezier(.3,1.25,.45,1)"></span>
+<a href="Main.dc.html" aria-label="Wallet" onClick="{{go_wallet}}" style="text-decoration:none;position:relative;z-index:1;width:68.4px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;cursor:pointer;padding:0;color:{{c_wallet}};font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.01em;transition:color .25s ease,transform .14s cubic-bezier(.2,.8,.2,1)">
+<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:{{w_wallet}};stroke-linecap:round;stroke-linejoin:round;transform:{{t_wallet}};transition:transform .35s cubic-bezier(.3,1.4,.5,1)" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Wallet</a><a href="Markets.dc.html" aria-label="Exchange" onClick="{{go_exchange}}" style="text-decoration:none;position:relative;z-index:1;width:68.4px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;cursor:pointer;padding:0;color:{{c_exchange}};font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.01em;transition:color .25s ease,transform .14s cubic-bezier(.2,.8,.2,1)">
+<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:{{w_exchange}};stroke-linecap:round;stroke-linejoin:round;transform:{{t_exchange}};transition:transform .35s cubic-bezier(.3,1.4,.5,1)" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Exchange</a><a href="Proposals.dc.html" aria-label="Govern" onClick="{{go_govern}}" style="text-decoration:none;position:relative;z-index:1;width:68.4px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;cursor:pointer;padding:0;color:{{c_govern}};font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.01em;transition:color .25s ease,transform .14s cubic-bezier(.2,.8,.2,1)">
+<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:{{w_govern}};stroke-linecap:round;stroke-linejoin:round;transform:{{t_govern}};transition:transform .35s cubic-bezier(.3,1.4,.5,1)" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></svg>Govern</a><a href="LiveLedger.dc.html" aria-label="Ledger" onClick="{{go_ledger}}" style="text-decoration:none;position:relative;z-index:1;width:68.4px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;cursor:pointer;padding:0;color:{{c_ledger}};font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.01em;transition:color .25s ease,transform .14s cubic-bezier(.2,.8,.2,1)">
+<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:{{w_ledger}};stroke-linecap:round;stroke-linejoin:round;transform:{{t_ledger}};transition:transform .35s cubic-bezier(.3,1.4,.5,1)" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>Ledger</a><a href="Settings.dc.html" aria-label="Settings" onClick="{{go_settings}}" style="text-decoration:none;position:relative;z-index:1;width:68.4px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;cursor:pointer;padding:0;color:{{c_settings}};font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.01em;transition:color .25s ease,transform .14s cubic-bezier(.2,.8,.2,1)">
+<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:{{w_settings}};stroke-linecap:round;stroke-linejoin:round;transform:{{t_settings}};transition:transform .35s cubic-bezier(.3,1.4,.5,1)" aria-hidden="true"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg>Settings</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active": {"editor": "enum", "options": ["wallet", "exchange", "govern", "ledger", "settings"], "default": "wallet"}, "$preview": {"width": 390, "height": 100}}'>
+class Component extends DCLogic {
+renderVals() {
+const order = ["wallet", "exchange", "govern", "ledger", "settings"];
+const a = (this.state && this.state.active) || this.props.active || 'wallet';
+return { pillLeft: (8 + order.indexOf(a) * 68.4) + 'px', c_wallet: a === 'wallet' ? 'var(--accent, #27C3E8)' : 'var(--ink3, #8B97A8)', w_wallet: a === 'wallet' ? 2.2 : 1.8, t_wallet: a === 'wallet' ? 'translateY(-1px) scale(1.08)' : 'none', go_wallet: () => this.setState({ active: 'wallet' }), c_exchange: a === 'exchange' ? 'var(--accent, #27C3E8)' : 'var(--ink3, #8B97A8)', w_exchange: a === 'exchange' ? 2.2 : 1.8, t_exchange: a === 'exchange' ? 'translateY(-1px) scale(1.08)' : 'none', go_exchange: () => this.setState({ active: 'exchange' }), c_govern: a === 'govern' ? 'var(--accent, #27C3E8)' : 'var(--ink3, #8B97A8)', w_govern: a === 'govern' ? 2.2 : 1.8, t_govern: a === 'govern' ? 'translateY(-1px) scale(1.08)' : 'none', go_govern: () => this.setState({ active: 'govern' }), c_ledger: a === 'ledger' ? 'var(--accent, #27C3E8)' : 'var(--ink3, #8B97A8)', w_ledger: a === 'ledger' ? 2.2 : 1.8, t_ledger: a === 'ledger' ? 'translateY(-1px) scale(1.08)' : 'none', go_ledger: () => this.setState({ active: 'ledger' }), c_settings: a === 'settings' ? 'var(--accent, #27C3E8)' : 'var(--ink3, #8B97A8)', w_settings: a === 'settings' ? 2.2 : 1.8, t_settings: a === 'settings' ? 'translateY(-1px) scale(1.08)' : 'none', go_settings: () => this.setState({ active: 'settings' }) };
+}
+}
+</script>
+</body>
+</html>
