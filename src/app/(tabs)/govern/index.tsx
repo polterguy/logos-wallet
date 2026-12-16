@@ -1,9 +1,6 @@
-import { EmptyState, Screen } from '@/shared/ui';
+import { EconomySwitcher } from '@/features/economies';
+import { ProposalsScreen } from '@/features/governance';
 
 export default function Route() {
-  return (
-    <Screen title="Soon">
-      <EmptyState icon="clock" title="Not built yet" />
-    </Screen>
-  );
+  return <ProposalsScreen switcher={<EconomySwitcher />} />;
 }
