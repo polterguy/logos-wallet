@@ -1,8 +1,7 @@
 /* global jest */
 require('react-native-gesture-handler/jestSetup');
 
-jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
-jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+jest.mock('react-native-reanimated', () => require('./src/test/mocks/reanimated'));
 jest.mock('@gorhom/bottom-sheet', () => require('./src/test/mocks/bottom-sheet'));
 jest.mock('expo-sqlite', () => require('./src/test/mocks/sqlite'));
 jest.mock('react-native-keychain', () => require('./src/test/mocks/keychain'));
@@ -49,3 +48,24 @@ jest.mock('react-native-quick-crypto', () => {
       scrypt(new Uint8Array(password), new Uint8Array(salt), length, options, done),
   };
 });
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  const router = {
+    push: jest.fn(),
+    replace: jest.fn(),
+    back: jest.fn(),
+    dismissTo: jest.fn(),
+    canGoBack: () => true,
+  };
+  return {
+    router,
+    useRouter: () => router,
+    useFocusEffect: (f) => useEffect(() => f(), [f]),
+    useIsFocused: () => true,
+    useLocalSearchParams: () => ({}),
+  };
+});
+jest.mock(
+  'react-native-safe-area-context',
+  () => require('react-native-safe-area-context/jest/mock').default,
+);

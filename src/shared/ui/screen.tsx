@@ -95,7 +95,7 @@ export function Screen({
           style={StyleSheet.absoluteFill}
         />
         <View style={{ paddingTop: insets.top }}>
-          {header || title ? (
+          {header || title || right ? (
             <View className={cn('min-h-header flex-row items-center gap-2 px-4 py-1', column)}>
               {back ? (
                 <IconButton icon="back" label="Back" onPress={typeof back === 'function' ? back : goBack} />

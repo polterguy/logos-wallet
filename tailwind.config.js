@@ -64,7 +64,7 @@ module.exports = {
       heading: size(18, 24),
       body: size(15, 21),
       // Inputs take no line height: iOS puts the caret off centre with one.
-      input: '15px',
+      field: '15px',
       amount: '28px',
       button: size(15, 20),
       toast: size(14, 19),
@@ -99,7 +99,7 @@ module.exports = {
       minHeight: { control: '48px', small: '40px', row: '56px', chip: '24px', touch: '44px', header: '60px' },
       maxWidth: { form: '560px', list: '720px' },
       width: { rail: '80px' },
-      size: { 22: '88px' },
+      size: { 18: '72px', 22: '88px' },
       height: { 13: '52px' },
     },
   },

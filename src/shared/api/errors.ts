@@ -56,6 +56,13 @@ export class OfflineError extends LogosError {
 }
 
 const serverMessage = (data: unknown): string => {
+  if (typeof data === 'string' && data.startsWith('{')) {
+    try {
+      return serverMessage(JSON.parse(data));
+    } catch {
+      return '';
+    }
+  }
   if (data && typeof data === 'object' && typeof (data as { message?: unknown }).message === 'string')
     return (data as { message: string }).message;
   return '';

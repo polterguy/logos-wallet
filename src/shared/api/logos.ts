@@ -185,7 +185,7 @@ export const logos = {
     check(list(migrationSchema), await clientFor(s).list('migrations'), 'the migrations'),
   delegate: async (s: string, wallet: string): Promise<Delegation> =>
     check(delegateSchema, (await clientFor(s).get('delegate', { wallet })) ?? {}, 'the delegate'),
-  archive: async (s: string, checkpoint: string) => clientFor(s).get('archive', { checkpoint }),
+  archive: (s: string, checkpoint: string) => clientFor(s).text('archive', { checkpoint }),
   registerWatch: async (
     s: string,
     w: { watch_server: string; watch_lock: string; claim_server: string; claim_lock: string },

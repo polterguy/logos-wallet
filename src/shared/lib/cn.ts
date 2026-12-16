@@ -14,7 +14,7 @@ const merge = extendTailwindMerge({
             'sheet-title',
             'heading',
             'body',
-            'input',
+            'field',
             'amount',
             'button',
             'toast',

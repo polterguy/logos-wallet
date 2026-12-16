@@ -20,6 +20,8 @@ export type Client = {
   get: (path: string, params?: Params, token?: string) => Promise<unknown>;
   /** For list endpoints: an empty body means an empty list. */
   list: (path: string, params?: Params) => Promise<unknown>;
+  /** The body exactly as sent, for files that are kept: archives and backups. */
+  text: (path: string, params?: Params, token?: string) => Promise<string>;
   /** Never retried: the person decides. */
   post: (path: string, body: Record<string, unknown>, token?: string) => Promise<unknown>;
 };
@@ -54,6 +56,18 @@ export function clientFor(baseUrl: string): Client {
     baseUrl,
     get,
     list: async (path, params) => (await get(path, params)) ?? [],
+    text: (path, params, token) =>
+      http
+        .get<string>(`/${path}`, {
+          params,
+          headers: auth(token),
+          timeout: 120_000,
+          transformResponse: [(t: unknown) => t],
+        })
+        .then((r) => r.data)
+        .catch((e: unknown) => {
+          throw toLogosError(e, baseUrl);
+        }),
     post: (path, body, token) =>
       http
         .post(`/${path}`, body, { headers: auth(token) })

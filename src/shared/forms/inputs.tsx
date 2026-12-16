@@ -17,7 +17,7 @@ export function Input({ className, ...rest }: TextInputProps) {
   const { colors } = useTheme();
   return (
     <TextInput
-      className={cn('min-h-10 shrink grow basis-10 py-2 font-inter text-input text-ink', className)}
+      className={cn('min-h-10 shrink grow basis-10 py-2 font-inter text-field text-ink', className)}
       placeholderTextColor={colors.ink3}
       selectionColor={colors.accent}
       autoCorrect={false}
