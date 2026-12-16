@@ -9,3 +9,4 @@ export { buildRegister, registerWallet } from './register';
 export { balanceAt, type BalancePoint, type HistoryKind } from './history';
 export * from './checkpoints';
 export { useStartup } from './startup';
+export { keepArchive, readArchive, replaySlices, stateAt, verifyArchive } from './archive';
