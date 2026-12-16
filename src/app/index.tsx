@@ -1,9 +1,6 @@
-import { Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
+import { hasMainKey } from '@/shared/keys';
 
 export default function Index() {
-  return (
-    <View className="flex-1 items-center justify-center bg-bg">
-      <Text className="text-title text-ink">Logos Wallet</Text>
-    </View>
-  );
+  return <Redirect href={hasMainKey() ? '/wallet' : '/welcome'} />;
 }
