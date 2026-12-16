@@ -1,0 +1,34 @@
+# Journey 4: answer a deal link, lock, and be paid. scripts/test-maker.ts plays the maker: it locks before this starts,
+# and claims once it sees our lock.
+appId: io.ainiro.logoswallet
+name: 4 Trade through a deal link
+---
+- runFlow: parts/import-key.yaml
+- runFlow:
+    file: parts/add-economy.yaml
+    env:
+      ID: ${ID_A}
+      SERVER: ${SERVER_A}
+      NAME: 'Evangeline Test Economy'
+- tapOn: 'Open Evangeline Test Economy'
+- runFlow:
+    file: parts/add-economy.yaml
+    env:
+      ID: ${ID_B}
+      SERVER: ${SERVER_B}
+      NAME: 'Evangeline Test Economy B'
+- tapOn: 'Open Evangeline Test Economy B'
+- openLink: ${DEAL}
+- extendedWaitUntil:
+    visible: 'All checks passed'
+    timeout: 40000
+- tapOn: 'Lock 1.00 TEST'
+- tapOn:
+    id: 'confirm-sign'
+- runFlow: parts/unlock.yaml
+- extendedWaitUntil:
+    visible: 'Claim relays'
+    timeout: 40000
+- extendedWaitUntil:
+    visible: 'Trade complete'
+    timeout: 120000

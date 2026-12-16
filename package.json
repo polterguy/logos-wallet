@@ -96,7 +96,8 @@
     "lint": "eslint .",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "e2e": "scripts/e2e.sh"
   },
   "private": true,
   "license": "MIT"

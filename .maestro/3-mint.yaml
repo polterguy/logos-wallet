@@ -1,0 +1,49 @@
+# Journey 3: propose a mint with a reason and vote it through. The live economy has one elder, so one yes passes it;
+# two of three elders is covered by src/test/integration/govern.test.tsx.
+appId: io.ainiro.logoswallet
+name: 3 Fund a road repair
+---
+- runFlow: parts/import-key.yaml
+- runFlow:
+    file: parts/add-economy.yaml
+    env:
+      ID: ${ID_A}
+      SERVER: ${SERVER_A}
+      NAME: 'Evangeline Test Economy'
+- tapOn: 'Open Evangeline Test Economy'
+- tapOn: 'Govern'
+- tapOn: 'New proposal'
+- tapOn:
+    id: 'field-amount'
+- inputText: '1'
+- hideKeyboard
+- tapOn:
+    id: 'field-recipient'
+- inputText: ${SHOP}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: 'field-reason'
+- tapOn:
+    id: 'field-reason'
+- inputText: 'Road repair'
+- hideKeyboard
+- tapOn: 'Sign and propose'
+- tapOn:
+    id: 'confirm-sign'
+- runFlow: parts/unlock.yaml
+- extendedWaitUntil:
+    visible: 'Back to proposals'
+    timeout: 30000
+- tapOn: 'Back to proposals'
+- extendedWaitUntil:
+    visible: 'Vote yes'
+    timeout: 20000
+- tapOn: 'Vote yes'
+- tapOn:
+    id: 'confirm-sign'
+- runFlow: parts/unlock.yaml
+- tapOn: 'Executed'
+- extendedWaitUntil:
+    visible: '1 yes · 0 no · executed'
+    timeout: 30000

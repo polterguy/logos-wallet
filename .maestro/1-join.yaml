@@ -1,0 +1,47 @@
+# Journey 1: create a key, back up, open the economy's code, register.
+appId: io.ainiro.logoswallet
+name: 1 Join an economy
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Create a new wallet'
+- runFlow: parts/unlock.yaml
+- extendedWaitUntil:
+    visible: 'Key created'
+    timeout: 20000
+- tapOn: 'Continue to backup'
+- tapOn:
+    id: 'field-passphrase'
+- inputText: 'correct horse battery staple'
+- hideKeyboard
+- tapOn:
+    id: 'field-repeat'
+- inputText: 'correct horse battery staple'
+- hideKeyboard
+- tapOn: 'Save encrypted backup'
+- runFlow: parts/unlock.yaml
+- runFlow: parts/unlock.yaml
+# The share sheet belongs to the phone. Android can't tell a save from a close, so closing it counts as saved.
+- extendedWaitUntil:
+    visible: '.*logos-backup-.*'
+    timeout: 20000
+- back
+- extendedWaitUntil:
+    visible: 'Continue to my wallet'
+    timeout: 10000
+- tapOn: 'Continue to my wallet'
+- runFlow:
+    file: parts/add-economy.yaml
+    env:
+      ID: ${ID_A}
+      SERVER: ${SERVER_A}
+      NAME: 'Evangeline Test Economy'
+- tapOn: 'Register my wallet here'
+- tapOn:
+    id: 'confirm-sign'
+- runFlow: parts/unlock.yaml
+- extendedWaitUntil:
+    visible: 'Open Evangeline Test Economy'
+    timeout: 40000
+- tapOn: 'Open Evangeline Test Economy'
+- assertVisible: 'Holdings'

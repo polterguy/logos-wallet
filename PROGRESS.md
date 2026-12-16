@@ -4,23 +4,115 @@ The next session reads this file first, then carries on at "What's left".
 
 ## Status
 
-| Step (frontend.md §14) | State                                                                                                             |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 1. Project setup       | In progress: config, tokens, lint rules, Jest and the core tests are done; simulator and emulator checks are next |
-| 2 to 14                | Not started                                                                                                       |
+| Step (frontend.md §14) | State |
+| --- | --- |
+| 1. Project setup | Done on the simulator and emulator. **The test on real phones is yours**: see the checklist below |
+| 2. Shared | Done |
+| 3. Keys | Done |
+| 4. Onboarding | Done |
+| 5. Economies and sync | Done |
+| 6. Wallet | Done |
+| 7. Governance | Done |
+| 8. Ledger | Done |
+| 9. Elder tools | Done. Never run against a live checkpoint, because neither test server has one |
+| 10. Exchange | Done |
+| 11. Charts and game layer | Done |
+| 12. Settings and Operator | Done. The operator calls have never run against a server: they need a Magic login |
+| 13. Adaptive layouts and large text | Done. The hinge layout has not been seen on a foldable |
+| 14. Maestro journeys | Written. Results below |
 
 ## Decisions
 
-- **`app/` and `assets/` live in `src/`** (`src/app`, `src/assets`). Evangeline asked for this on 16 December 2026. It overrides the folder tree in frontend.md §2.1, which still shows `app/` at the root.
-- **Inside a feature, only `index.ts` sits at the root.** Everything else has a folder: `screens/`, `components/`, `queries/`, `schemas/`, `hooks/` and `lib/`. Evangeline asked for this on 16 December 2026. frontend.md §2.1 still shows `queries.ts` and `schemas.ts` at the feature root.
-- CLAUDE.md was missing from the folder at first; the one here is the handoff's, unchanged.
-- `victory-native` is 42.0.1, not the latest 45: 43 and later need the renamed `react-native-skia` package, and Expo 58 manages `@shopify/react-native-skia` 2.14.0.
-- `tailwind-merge` is 2.x because 3.x is for Tailwind 4. `react-dom` is pinned to 19.3.0 to match React; only Expo Router's own dependencies need it.
-- The npm scripts set `EXPO_NO_DOTENV=1`, so the Expo CLI never loads the test keys from `.env.local`.
-- The bundle id is `io.ainiro.logoswallet` on both platforms.
-- `expo-hinge` 58 gives the hinge's angle and status but not its position, which frontend.md §11.6 expects. The spanned layout needs another way to find the hinge (step 13).
+### Evangeline's
+
+- **`app/` and `assets/` live in `src/`** (16 December 2026). This overrides frontend.md §2.1.
+- **Inside a feature, only `index.ts` sits at the root.** Everything else has a folder: `screens/`, `components/`, `queries/`, `schemas/`, `hooks/`, `lib/`, `test/` (16 December 2026).
+
+### Packages
+
+- `victory-native` is 42.0.1, not the latest: 43 and later need the renamed `react-native-skia`, and Expo 58 manages `@shopify/react-native-skia`.
+- `@gorhom/bottom-sheet` works with Reanimated 4, so its fallback isn't needed.
+- **Added `react-native-quick-crypto`** (and `react-native-quick-base64`, which it needs). frontend.md §5.2 asks for scrypt from `@noble/hashes` in under 3 s. In JavaScript on Hermes it took 29.8 s at N = 65536 in a debug build, and a lower N would weaken every backup. Only scrypt uses it, and a test proves it gives noble's result. AES-GCM is still noble's.
+- `msw` is 2.x because 3.x has no CommonJS build for Jest. `tailwind-merge` is 2.x because 3.x is for Tailwind 4. `react-dom` is pinned to match React.
+- The npm scripts set `EXPO_NO_DOTENV=1`, so the Expo CLI never loads the test keys.
+
+### Where the docs left room, or disagreed
+
+- **Ledger entries carry no time**, except claims and refunds. The app stores when it first saw an entry, and 0 for those from the first download. History lists those under "Earlier", and charts count them as the starting balance instead of a gain.
+- **Balances on screen come from the ledger the phone replayed**, never from `GET wallet`. That call is only a cheap sign that something changed.
+- The `economies` table has three more columns: `snapshot` (the accepted state, trusted only if it hashes to `state_hash`), `trusted_from` and `alert`. Without the snapshot, every launch would check every signature again.
+- The backup's plaintext has one more field, `economies`, so a restore can add them again. Files without it still open.
+- "Update the backup before locking" needs the passphrase, which the app doesn't keep. So the derived backup key is kept in secure storage (`logos.backup`) under the same rule as the main key.
+- Auto-signing with a delegate key still asks for Face ID, because §5.1 gives delegate keys the same rule as the main key. The toast says so instead of "without asking".
+- Vote toasts show the XP really earned. §9.3 gives 30 XP for the first vote only; the "+50 XP" in §11.3 doesn't match it.
+- The passphrase is at least 10 characters (frontend.md), not 12 (mockup).
+- Operator appears in Settings only after signing in, so the sign-in link is on the About page. The password is not stored, only the ticket.
+- Notifications are a list behind the bell. LOGOS has no push, and no notification package is in the stack.
+- "Evidence sent to the elders" became "Evidence shared": the app opens the share sheet and can't know who receives it.
+- `GlassNavigationTabBar` can't do the sliding pill and lifted icons of §11.2, so the tab bar is ours, on `<Glass variant="bar">`.
+- The strip under the header fades to the background colour. No package in the stack can blur with a mask.
+- `expo-hinge` gives the angle and status, not the position §11.6 expects. A half-open hinge with a wide window splits in the middle.
+- Three panes start at 1200 wide. At 840 each was too narrow to read.
+- `src/shared/sync/` is new: wallet, ledger, governance and exchange all need the sync engine, and a feature can't import another.
+
+## Live results, 16 December 2026
+
+All from the app itself, on the iOS simulator, against both test servers:
+
+- Joined both economies. Each ledger replayed to the server's exact state hash.
+- Registered a new wallet in both, received 5.00 TEST and sent 1.25 TEST.
+- Proposed a mint of 1.00 TEST with a reason and voted it through: entry 15, supply 1,000,001.00.
+- **Traded 1.00 TEST for 0.50 TESTB as maker.** The app claimed its half, then at once claimed the other side's for them. `scripts/test-taker.ts` played the other person.
+
+This left a throwaway wallet registered in both economies.
+
+## Tests
+
+- `npm test`: the core's 26 vector tests, plus sync, squash recovery, migration, keys, backups, links, errors, portfolio, layouts, and screens for sending, voting, signing, trading and the Verify alert.
+- `scripts/e2e.sh`: the Maestro journeys.
+- `scripts/record-fixtures.mjs` records the servers' real answers again. It reads no key.
 
 ## For Evangeline
 
-- frontend.md §2.1 and CLAUDE.md still describe the old folder layout (`app/` at the root, loose files in features). Update them if you want the docs to match.
-- Check that you are happy with the bundle id before the first store build.
+1. **Run `sudo DevToolsSecurity -enable`** if you want the Maestro journeys on iOS. Developer Mode is off on this Mac, and Xcode's UI testing won't start without it. Android doesn't need it.
+2. Run the phone checklist below.
+3. Check the bundle id `io.ainiro.logoswallet` before the first store build.
+4. frontend.md §2.1 and CLAUDE.md still describe the old folder layout.
+5. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
+
+## Phone checklist
+
+### Install
+
+iPhone, with a cable:
+
+```sh
+npx expo prebuild
+npx expo run:ios --device          # pick your phone; choose your Apple team in Xcode if it asks
+```
+
+On the phone, turn on Developer Mode (Settings → Privacy & Security) and trust your certificate (Settings → General → VPN & Device Management).
+
+Android, with USB debugging on:
+
+```sh
+npx expo run:android --device
+```
+
+Both need a passcode, and Face ID or a fingerprint set up. Use `npm start` afterwards to load the app again.
+
+### Check on both phones
+
+- [ ] Create a key. The phone asks for your face, fingerprint or passcode.
+- [ ] Let Face ID fail once. The passcode is offered, and it works.
+- [ ] Add another fingerprint or face in the phone's settings, then send something. **The key must still work.**
+- [ ] Save a backup to Files or Drive, delete the app, install it again and restore. Time the wait after the passphrase: it should be under 3 seconds.
+- [ ] Cards, tab bar, sheets and toasts look like glass in Dark and in Light.
+- [ ] A sheet opens, follows your finger and closes.
+- [ ] Scan an economy's code, a payment code and a deal code with the camera. The deal code is the dense one.
+- [ ] Leave the app for 5 minutes. It asks for you again.
+- [ ] Airplane mode: the banner shows, balances stay, and Send says why it can't.
+- [ ] Turn on Reduce Transparency and Reduce Motion. Cards turn solid and springs become fades.
+- [ ] Set the largest text size. Nothing is cut off.
+- [ ] Switch Face ID off in Settings → Security. Signing then asks for the passcode.
+- [ ] With an open trade, close the app for 20 minutes and see whether the phone gave it background time.

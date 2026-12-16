@@ -1,0 +1,31 @@
+# Journey 2: pay at a shop from its receive code, then find it in History. 1.25 TEST, to keep the test wallets usable.
+appId: io.ainiro.logoswallet
+name: 2 Pay at a shop
+---
+- runFlow: parts/import-key.yaml
+- runFlow:
+    file: parts/add-economy.yaml
+    env:
+      ID: ${ID_A}
+      SERVER: ${SERVER_A}
+      NAME: 'Evangeline Test Economy'
+- tapOn: 'Open Evangeline Test Economy'
+- openLink: logoswallet://pay?key=${SHOP}&economy=${ID_A}&amount=125
+- extendedWaitUntil:
+    visible: 'Review and sign'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: '1.25.*'
+    timeout: 20000
+- tapOn:
+    id: 'confirm-sign'
+- runFlow: parts/unlock.yaml
+- extendedWaitUntil:
+    visible: 'Sent'
+    timeout: 40000
+- assertVisible: 'Verified on this phone'
+- tapOn: 'Done'
+- scrollUntilVisible:
+    element: 'History'
+- tapOn: 'History'
+- assertVisible: '−1.25'

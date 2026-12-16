@@ -1,0 +1,16 @@
+# Answers the phone's own prompt. Android asks for the PIN; on an iOS simulator the runner sends a Face ID match.
+appId: io.ainiro.logoswallet
+---
+- extendedWaitUntil:
+    visible: '(?i).*(enter (your )?pin|re-enter your pin|use pin).*'
+    timeout: 12000
+    optional: true
+- runFlow:
+    when:
+      platform: Android
+      visible: '(?i).*(enter (your )?pin|re-enter your pin|use pin).*'
+    commands:
+      - inputText: ${PIN}
+      - pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 3000

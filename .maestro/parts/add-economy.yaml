@@ -1,0 +1,12 @@
+# Opens an economy's link, the same text its QR code holds: an emulator has nothing to point a camera at.
+appId: io.ainiro.logoswallet
+---
+- openLink: logoswallet://economy?id=${ID}&server=${SERVER}
+- extendedWaitUntil:
+    visible: 'Add ${NAME}'
+    timeout: 30000
+- assertVisible: 'Genesis hashes to this id'
+- tapOn: 'Add ${NAME}'
+- extendedWaitUntil:
+    visible: '.*state hash matches'
+    timeout: 90000

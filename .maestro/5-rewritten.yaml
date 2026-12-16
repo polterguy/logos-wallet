@@ -1,0 +1,16 @@
+# Journey 5: the ledger no longer matches what the phone accepted. LOGOS servers must be public https hosts, so a fake
+# one can't run on this machine; scripts/test-rewrite.ts changes what the phone remembers instead, which looks the same
+# from the app. Needs a debuggable build.
+appId: io.ainiro.logoswallet
+name: 5 Catch a rewritten history
+---
+- launchApp
+- runFlow: parts/unlock.yaml
+- extendedWaitUntil:
+    visible: '.*ledger failed a check'
+    timeout: 60000
+- tapOn: 'See what differs'
+- assertVisible: 'This server’s history changed'
+- assertVisible: 'You accepted'
+- assertVisible: 'Server now shows'
+- assertVisible: 'Share evidence with the elders'

@@ -1,0 +1,15 @@
+# Starts clean and restores one of the test wallets. KEY comes from .env.local through scripts/e2e.sh.
+appId: io.ainiro.logoswallet
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Restore from a backup'
+- tapOn: 'Import a PKCS#8 key'
+- tapOn:
+    id: 'field-key'
+- inputText: ${KEY}
+- hideKeyboard
+- tapOn: 'Import key'
+- runFlow: unlock.yaml
+- tapOn: 'Open my wallet'
+- assertVisible: 'Join your first economy'
