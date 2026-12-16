@@ -1,9 +1,5 @@
-import { EmptyState, Screen } from '@/shared/ui';
+import { SettingsScreen } from '@/features/settings';
 
 export default function Route() {
-  return (
-    <Screen title="Soon">
-      <EmptyState icon="clock" title="Not built yet" />
-    </Screen>
-  );
+  return <SettingsScreen />;
 }

@@ -29,9 +29,8 @@ export function LockGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void biometricName().then(setName);
-    if (hasMainKey()) ask();
     // Nothing to protect before there is a key.
-    else setUnlocked(true);
+    if (!hasMainKey()) setUnlocked(true);
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'background') left.current = Date.now();
       else if (s === 'active' && left.current) {
@@ -40,12 +39,16 @@ export function LockGate({ children }: { children: ReactNode }) {
         if (away >= AWAY_MS && hasMainKey()) {
           setFailed(false);
           setUnlocked(false);
-          ask();
         }
       }
     });
     return () => sub.remove();
-  }, [ask, setUnlocked]);
+  }, [setUnlocked]);
+
+  // Locked at launch, after time away, or from Settings: ask once. After a refusal the button asks again.
+  useEffect(() => {
+    if (!unlocked && hasMainKey()) ask();
+  }, [unlocked, ask]);
 
   return (
     <View className="flex-1 bg-bg">

@@ -16,7 +16,7 @@ export function EconomySwitcher() {
   return (
     <>
       <Pressable
-        className="self-start"
+        className="max-w-full self-start"
         accessibilityLabel={`${current.name}. Switch economy`}
         onPress={() => setOpen(true)}
         testID="economy-switcher"

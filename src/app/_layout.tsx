@@ -18,6 +18,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTradeWatcher } from '@/features/exchange';
+import { hydrateOperator } from '@/features/operator';
 import { queryClient } from '@/shared/api/query-client';
 import { useEconomyStore } from '@/shared/stores/economy';
 import { usePreferences } from '@/shared/stores/preferences';
@@ -29,6 +30,7 @@ import { ToastHost } from '@/shared/ui/toast';
 
 usePreferences.getState().hydrate();
 useEconomyStore.getState().hydrate();
+void hydrateOperator();
 
 export default function RootLayout() {
   const { scheme, colors } = useTheme();
