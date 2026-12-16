@@ -50,7 +50,7 @@ export function RestoreScreen() {
       back
       footer={
         ready ? (
-          <Button label="Open my wallet" onPress={() => router.replace('/wallet')} />
+          <Button label="Open my wallet" onPress={() => router.dismissTo('/wallet')} />
         ) : file ? (
           <Button
             label={progress ?? 'Restore my wallet'}

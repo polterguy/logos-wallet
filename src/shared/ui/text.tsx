@@ -19,9 +19,9 @@ const text = cva('text-ink', {
       chip: 'font-sans-semibold text-small',
       overline: 'font-sans-semibold text-small uppercase tracking-wide text-ink3',
       tab: 'font-sans-semibold text-tab',
-      mono: 'font-mono text-mono',
-      'mono-lg': 'font-mono-medium text-mono-lg',
-      'mono-sm': 'font-mono text-mono-sm text-ink3',
+      mono: 'font-code text-mono',
+      'mono-lg': 'font-code-medium text-mono-lg',
+      'mono-sm': 'font-code text-mono-sm text-ink3',
     },
     tone: {
       default: '',

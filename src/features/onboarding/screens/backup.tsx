@@ -31,7 +31,7 @@ export function BackupScreen({ onboarding = true }: { onboarding?: boolean }) {
       toast(errorText(e), 'err');
     }
   });
-  const next = () => (onboarding ? router.replace('/wallet') : router.back());
+  const next = () => (onboarding ? router.dismissTo('/wallet') : router.back());
 
   return (
     <Screen

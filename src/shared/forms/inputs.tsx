@@ -70,7 +70,7 @@ export function FormInput({
           autoComplete={autoComplete ?? 'off'}
           keyboardType={keyboardType}
           autoFocus={autoFocus}
-          className={mono ? 'font-mono' : undefined}
+          className={mono ? 'font-code' : undefined}
         />
         {password ? (
           <Pressable

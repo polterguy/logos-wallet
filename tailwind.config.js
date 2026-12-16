@@ -83,8 +83,8 @@ module.exports = {
       display: 'SpaceGrotesk_600SemiBold',
       'display-medium': 'SpaceGrotesk_500Medium',
       'display-bold': 'SpaceGrotesk_700Bold',
-      mono: 'JetBrainsMono_400Regular',
-      'mono-medium': 'JetBrainsMono_500Medium',
+      code: 'JetBrainsMono_400Regular',
+      'code-medium': 'JetBrainsMono_500Medium',
     },
     extend: {
       borderRadius: {

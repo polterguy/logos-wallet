@@ -14,6 +14,7 @@ import { colorScheme } from 'nativewind';
 import { useEffect } from 'react';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { queryClient } from '@/shared/api/query-client';
@@ -22,7 +23,7 @@ import { usePreferences } from '@/shared/stores/preferences';
 import { useStartup } from '@/shared/sync';
 import { GlassProvider } from '@/shared/ui/glass';
 import { LockGate } from '@/shared/ui/lock-gate';
-import { useTheme } from '@/shared/ui/theme';
+import { themeVariables, useTheme } from '@/shared/ui/theme';
 import { ToastHost } from '@/shared/ui/toast';
 
 usePreferences.getState().hydrate();
@@ -40,26 +41,30 @@ export default function RootLayout() {
     JetBrainsMono_400Regular,
     JetBrainsMono_500Medium,
   });
-  // Set again once mounted: before the window exists, iOS ignores the choice and stays on the phone's own theme.
+  // For what the system draws: the keyboard, menus and glass.
   const theme = usePreferences((s) => s.theme);
   useEffect(() => colorScheme.set(theme), [theme]);
   useStartup();
   if (!fonts) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
-          <GlassProvider>
-            <BottomSheetModalProvider>
-              <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-              <LockGate>
-                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
-              </LockGate>
-              <ToastHost />
-            </BottomSheetModalProvider>
-          </GlassProvider>
-        </QueryClientProvider>
-      </SafeAreaProvider>
+      <View style={[{ flex: 1 }, themeVariables[scheme]]}>
+        <SafeAreaProvider>
+          <QueryClientProvider client={queryClient}>
+            <GlassProvider>
+              <BottomSheetModalProvider>
+                <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+                <LockGate>
+                  <Stack
+                    screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+                  />
+                </LockGate>
+                <ToastHost />
+              </BottomSheetModalProvider>
+            </GlassProvider>
+          </QueryClientProvider>
+        </SafeAreaProvider>
+      </View>
     </GestureHandlerRootView>
   );
 }

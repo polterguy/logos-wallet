@@ -73,6 +73,8 @@ export function Avatar({
   size?: 'small' | 'default' | 'large';
 }) {
   const t = tone ?? toneFor(id ?? name ?? '');
+  // Every key starts with the same letters, so an unnamed one gets a person instead of initials.
+  if (!icon && name?.startsWith('MFkwEw')) icon = 'user';
   return (
     <View
       className={cn(

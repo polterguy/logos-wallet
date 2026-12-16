@@ -1,4 +1,6 @@
-import { useColorScheme } from 'nativewind';
+import { vars } from 'nativewind';
+import { useColorScheme } from 'react-native';
+import { usePreferences } from '@/shared/stores/preferences';
 
 /** The design.md tokens for code that can't read CSS variables (Skia, icons). A test keeps them equal to global.css. */
 export const palettes = {
@@ -24,8 +26,19 @@ export const palettes = {
     info: '#93A9FF',
     'info-soft': '#1A2244',
     'pill-ink': '#03161D',
+    'glass-card': 'rgba(30, 39, 54, 0.46)',
+    'glass-bar': 'rgba(19, 25, 34, 0.74)',
+    'glass-edge': 'rgba(255, 255, 255, 0.11)',
     'glass-hi': 'rgba(255, 255, 255, 0.2)',
     amb: 'rgba(39, 195, 232, 0.08)',
+    'up-glass': 'rgba(30, 212, 141, 0.22)',
+    'down-glass': 'rgba(255, 90, 114, 0.22)',
+    'warn-glass': 'rgba(245, 177, 76, 0.22)',
+    'info-glass': 'rgba(147, 169, 255, 0.22)',
+    'accent-fill': 'rgba(39, 195, 232, 0.82)',
+    'accent-edge': '#88DEF2',
+    sheet: 'rgba(19, 25, 34, 0.9)',
+    dim: 'rgba(0, 0, 0, 0.45)',
   },
   light: {
     bg: '#EEF2F6',
@@ -49,8 +62,19 @@ export const palettes = {
     info: '#2F4FB3',
     'info-soft': '#E6ECFB',
     'pill-ink': '#FFFFFF',
+    'glass-card': 'rgba(255, 255, 255, 0.58)',
+    'glass-bar': 'rgba(255, 255, 255, 0.72)',
+    'glass-edge': 'rgba(15, 23, 42, 0.09)',
     'glass-hi': 'rgba(255, 255, 255, 0.95)',
     amb: 'rgba(10, 116, 145, 0.07)',
+    'up-glass': 'rgba(6, 118, 71, 0.22)',
+    'down-glass': 'rgba(180, 35, 24, 0.22)',
+    'warn-glass': 'rgba(154, 71, 5, 0.22)',
+    'info-glass': 'rgba(47, 79, 179, 0.22)',
+    'accent-fill': 'rgba(10, 116, 145, 0.94)',
+    'accent-edge': '#7CB5C4',
+    sheet: 'rgba(255, 255, 255, 0.9)',
+    dim: 'rgba(0, 0, 0, 0.45)',
   },
 } as const;
 
@@ -60,7 +84,18 @@ export type ColorToken = keyof (typeof palettes)['dark'];
 export const alpha = (hex: string, a: number) =>
   `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 
+/**
+ * The theme the person chose. The phone's own scheme counts only for "System": iOS also reports the scheme of windows
+ * that aren't ours, such as the share sheet, and the app must not follow those.
+ */
 export function useTheme() {
-  const scheme: 'light' | 'dark' = useColorScheme().colorScheme === 'light' ? 'light' : 'dark';
+  const phone = useColorScheme() === 'light' ? 'light' : 'dark';
+  const choice = usePreferences((s) => s.theme);
+  const scheme: 'light' | 'dark' = choice === 'system' ? phone : choice;
   return { scheme, colors: palettes[scheme] as Record<ColorToken, string> };
 }
+
+const variables = (p: Record<string, string>) =>
+  vars(Object.fromEntries(Object.entries(p).map(([k, v]) => [`--${k}`, v])));
+/** The tokens as CSS variables, for the root view. */
+export const themeVariables = { dark: variables(palettes.dark), light: variables(palettes.light) };

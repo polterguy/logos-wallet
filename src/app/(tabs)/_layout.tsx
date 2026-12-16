@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useLayout } from '@/shared/lib/layout';
 import { TabBar, type TabItem } from '@/shared/ui/tab-bar';
 
-export const unstable_settings = { initialRouteName: 'wallet' };
+export const unstable_settings = { anchor: 'wallet' };
 
 const TABS: TabItem[] = [
   { key: 'wallet', label: 'Wallet', icon: 'wallet' },
@@ -16,6 +16,7 @@ export default function TabsLayout() {
   const { rail } = useLayout();
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={{ headerShown: false, tabBarPosition: rail ? 'left' : 'bottom' }}
       tabBar={({ state, emitter, navigateToTab }) => (
         <TabBar

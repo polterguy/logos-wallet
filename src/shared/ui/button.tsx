@@ -44,8 +44,9 @@ export function Button({
   const content = (
     <View
       className={cn(
-        'flex-row items-center justify-center gap-2 px-4 py-2',
+        'flex-row items-center justify-center gap-2 py-2',
         size === 'small' ? 'min-h-small' : 'min-h-control',
+        grow ? 'px-2' : 'px-4',
       )}
     >
       {loading ? (

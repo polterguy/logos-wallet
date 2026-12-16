@@ -68,7 +68,7 @@ export function FormKey({ name, exclude, ...field }: FieldProps & { exclude?: st
             onBlur={f.onBlur}
             placeholder="Public key"
             autoCapitalize="none"
-            className="font-mono"
+            className="font-code"
           />
         )}
         <Pressable accessibilityLabel="Scan a QR code" hitSlop={8} onPress={() => setScanning(true)}>

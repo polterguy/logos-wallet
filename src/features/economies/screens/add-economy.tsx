@@ -78,7 +78,7 @@ export function AddEconomyScreen({ id, server }: { id?: string; server?: string 
 
   const footer = added ? (
     mine.registered ? (
-      <Button label={`Open ${added.name}`} onPress={() => router.replace('/wallet')} />
+      <Button label={`Open ${added.name}`} onPress={() => router.dismissTo('/wallet')} />
     ) : (
       <RegisterButton economy={added} />
     )

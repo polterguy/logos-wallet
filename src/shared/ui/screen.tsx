@@ -32,7 +32,7 @@ export type ScreenProps = {
   testID?: string;
 };
 
-export const goBack = () => (router.canGoBack() ? router.back() : router.replace('/wallet'));
+export const goBack = () => (router.canGoBack() ? router.back() : router.dismissTo('/wallet'));
 
 /** Space the floating tab bubble covers. */
 export function useTabSpace() {
