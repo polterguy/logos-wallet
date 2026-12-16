@@ -1,9 +1,5 @@
-import { EmptyState, Screen } from '@/shared/ui';
+import { MarketsScreen } from '@/features/exchange';
 
 export default function Route() {
-  return (
-    <Screen title="Soon">
-      <EmptyState icon="clock" title="Not built yet" />
-    </Screen>
-  );
+  return <MarketsScreen />;
 }

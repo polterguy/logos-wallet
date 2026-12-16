@@ -17,6 +17,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useTradeWatcher } from '@/features/exchange';
 import { queryClient } from '@/shared/api/query-client';
 import { useEconomyStore } from '@/shared/stores/economy';
 import { usePreferences } from '@/shared/stores/preferences';
@@ -45,6 +46,7 @@ export default function RootLayout() {
   const theme = usePreferences((s) => s.theme);
   useEffect(() => colorScheme.set(theme), [theme]);
   useStartup();
+  useTradeWatcher();
   if (!fonts) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

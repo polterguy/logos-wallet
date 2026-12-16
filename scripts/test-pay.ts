@@ -2,10 +2,11 @@
  * Pays a small amount from one of the test wallets, on the test economies only. Keys come from .env.local and are
  * never printed. Run: npx tsx scripts/test-pay.ts <FOUNDER_A|WALLET_A2|FOUNDER_B> <a|b> <recipient key> <units>
  */
-import { config } from 'dotenv';
+import { parse } from 'dotenv';
+import { readFileSync } from 'node:fs';
 import { importPkcs8, isPublicKey, payloads, sign } from '../src/core';
 
-config({ path: '.env.local', quiet: true });
+const keys = parse(readFileSync('.env.local'));
 const SERVERS = {
   a: {
     home: 'https://evangeline-team.us.ainiro.io/magic/modules/logos/v1',
@@ -20,7 +21,7 @@ const SERVERS = {
 async function main() {
   const [who, where, recipient, amount] = process.argv.slice(2);
   const s = SERVERS[where as 'a' | 'b'];
-  const secret = process.env[`LOGOS_TEST_${who}_PKCS8`];
+  const secret = keys[`LOGOS_TEST_${who}_PKCS8`];
   if (!s || !secret || !isPublicKey(recipient) || !(Number(amount) > 0 && Number(amount) < 1000))
     throw new Error('Wrong arguments, or 10.00 or more');
   const pair = importPkcs8(secret);
