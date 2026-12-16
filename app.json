@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Logos Wallet",
+    "slug": "logos-wallet",
+    "scheme": "logoswallet",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./src/assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0A0D13",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.ainiro.logoswallet",
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Logos Wallet uses Face ID to confirm payments and votes."
+      }
+    },
+    "android": {
+      "package": "io.ainiro.logoswallet",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0D13",
+        "foregroundImage": "./src/assets/android-icon-foreground.png",
+        "backgroundImage": "./src/assets/android-icon-background.png",
+        "monochromeImage": "./src/assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#0A0D13", "image": "./src/assets/splash-icon.png", "imageWidth": 160 }
+      ],
+      "expo-font",
+      "expo-sqlite",
+      "expo-background-task",
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Logos Wallet uses the camera to scan payment, economy and deal codes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        { "faceIDPermission": "Logos Wallet uses Face ID to confirm payments and votes." }
+      ],
+      "expo-build-properties"
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

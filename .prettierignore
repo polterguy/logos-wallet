@@ -1,0 +1,8 @@
+node_modules
+ios
+android
+docs
+src/core
+src/assets
+package-lock.json
+src/shared/api/fixtures

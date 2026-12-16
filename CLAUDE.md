@@ -3,6 +3,7 @@
 The iOS and Android app for the LOGOS protocol ([polterguy/logos](https://github.com/polterguy/logos)): wallets, governance, foreign exchange and ledger verification across many independent economies. It is built with Expo (React Native) and TypeScript, in a development build with the New Architecture. Thomas Hansen owns the protocol; the app is fully open source.
 
 ## Read before working
+
 - `docs/frontend.md`: the spec. It covers the stack, architecture, protocol rules, every endpoint, keys and backup, sync and verification, foreign exchange, screens and routes, the UI system, testing and the build order. **It is the source of truth.**
 - `docs/design.md`: the visual rules and theme tokens (colours, glass, type, spacing, charts, motion).
 - `docs/mockup/`: the designed screens, as source (`*.dc.html`) and pictures (`screens/*.png`). See its README. Where a mockup differs from frontend.md, frontend.md wins.
@@ -11,6 +12,7 @@ The iOS and Android app for the LOGOS protocol ([polterguy/logos](https://github
 Follow the build order in frontend.md §14. Before building a screen, open its picture in `docs/mockup/screens/` (and `screens/after/` for what its actions show), read its `.dc.html`, and check the real API response for it (frontend.md §4.3).
 
 ## Rules that always apply
+
 - **Money safety first** (frontend.md §3):
   - Build every payload from the app's own data with `src/core`'s builders. Never sign anything a server sent.
   - Verify every response; on any mismatch stop and show the Verify alert, never retry silently.
@@ -29,6 +31,7 @@ Follow the build order in frontend.md §14. Before building a screen, open its p
 - After making changes, run `npm run lint` and `npm test`, and fix all errors.
 
 ## Backend
+
 - LOGOS test server: `https://evangeline-team.us.ainiro.io/magic/modules/logos/v1`, with the live test economy "Evangeline Test Economy" (TEST). See frontend.md §15. Some responses carry numbers, not strings: parse them as frontend.md §4.3 says.
 - Second test server: `https://app.ainiro.io/magic/modules/logos/v1` ("Evangeline Test Economy B", TESTB). A real trade between the two economies has completed (frontend.md §15).
 - Claim relay: built into every LOGOS server, at `<home>/watches`. Register each trade with the relays of both homes (frontend.md §4.4).

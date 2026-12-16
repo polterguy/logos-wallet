@@ -1,6 +1,24 @@
 # secrets: never commit
 .env.local
 .env*.local
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
 
-.DS_Store
 node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.kotlin/
+/ios
+/android
+coverage/
+.metro-health-check*
+npm-debug.*
+*.tsbuildinfo
+.DS_Store
