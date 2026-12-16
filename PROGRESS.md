@@ -88,7 +88,16 @@ On iOS none has run yet: see item 1 under "For Evangeline".
 - **Release builds could not create a key.** Expo Router loads some routes before `_layout.tsx`, so the random source came too late. It now loads in `src/entry.ts`, before the router. frontend.md §1 says to import it first in `app/_layout.tsx`, which only works in development.
 - **Android release builds crashed at launch.** R8 removed a constructor that WorkManager needs. `app.json` has a rule to keep it.
 - **The app could say "Nothing left your wallet" when it had.** This happened if a server accepted a payment and went down before the app could check. Now only a clear refusal counts as not sent, and an uncertain trade is never forgotten.
-- The app could turn Light by itself while the share sheet was open.
+- The app could turn Light by itself while the share sheet was open, and the iOS status bar was dark on dark in release builds.
+
+## Not tested
+
+- **Real phones.** Everything here ran on simulators and emulators.
+- The camera. Codes were opened as links.
+- Creating a key in the iOS *release* build. It launches, unlocks and shows the wallet, but nothing could tap it without Developer Mode. Creating one works in the iOS debug build and the Android release build.
+- Operator tools, checkpoints, squashes, archives and delegate keys against a live server. Tests cover the elder side with a simulated one.
+- A foldable or dual-screen device, and background claims (iOS simulators don't run them).
+- How long scrypt takes on a mid-range phone.
 
 ## Tests
 

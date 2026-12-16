@@ -44,6 +44,10 @@ export function LineChart({
           yKeys={['y']}
           domain={{ y: range(data) }}
           domainPadding={{ left: 8, right: 12 }}
+          // No axes or grid: the headline number and the range say what the line shows.
+          xAxis={{ lineWidth: 0 }}
+          yAxis={[{ lineWidth: 0 }]}
+          frame={{ lineWidth: 0 }}
         >
           {({ points: p }) => {
             const last = p.y[p.y.length - 1];

@@ -59,7 +59,11 @@ export default function RootLayout() {
                 <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
                 <LockGate>
                   <Stack
-                    screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: { backgroundColor: colors.bg },
+                      statusBarStyle: scheme === 'dark' ? 'light' : 'dark',
+                    }}
                   />
                 </LockGate>
                 <ToastHost />
