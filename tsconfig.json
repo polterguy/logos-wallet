@@ -3,9 +3,25 @@
   "compilerOptions": {
     "strict": true,
     "resolveJsonModule": true,
-    "types": ["jest"],
-    "paths": { "@/*": ["./src/*"] }
+    "types": [
+      "jest",
+      "node"
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"],
-  "exclude": ["node_modules", "docs", "ios", "android"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "nativewind-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "docs",
+    "ios",
+    "android"
+  ]
 }

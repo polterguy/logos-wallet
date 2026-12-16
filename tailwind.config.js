@@ -43,6 +43,8 @@ const names = [
   'ring',
   'muted-foreground',
   'destructive',
+  'knob',
+  'qr',
 ];
 const size = (px, lh) => [`${px}px`, { lineHeight: `${lh}px` }];
 
@@ -56,10 +58,14 @@ module.exports = {
     colors: { transparent: 'transparent', ...Object.fromEntries(names.map((n) => [n, v(n)])) },
     fontSize: {
       display: size(40, 44),
+      hero: size(34, 38),
       title: size(22, 28),
       'sheet-title': size(19, 24),
       heading: size(18, 24),
       body: size(15, 21),
+      // Inputs take no line height: iOS puts the caret off centre with one.
+      input: '15px',
+      amount: '28px',
       button: size(15, 20),
       toast: size(14, 19),
       label: size(13, 18),
@@ -71,7 +77,7 @@ module.exports = {
       'mono-sm': size(12, 16),
     },
     fontFamily: {
-      sans: 'Inter_400Regular',
+      inter: 'Inter_400Regular',
       'sans-medium': 'Inter_500Medium',
       'sans-semibold': 'Inter_600SemiBold',
       display: 'SpaceGrotesk_600SemiBold',
@@ -90,9 +96,11 @@ module.exports = {
         toast: '16px',
         bubble: '32px',
       },
-      minHeight: { control: '48px', small: '40px', row: '56px', chip: '24px', touch: '44px' },
+      minHeight: { control: '48px', small: '40px', row: '56px', chip: '24px', touch: '44px', header: '60px' },
       maxWidth: { form: '560px', list: '720px' },
       width: { rail: '80px' },
+      size: { 22: '88px' },
+      height: { 13: '52px' },
     },
   },
   plugins: [],

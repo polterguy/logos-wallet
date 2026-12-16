@@ -1,0 +1,80 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AppState, View } from 'react-native';
+import { biometricName, hasMainKey, unlock } from '@/shared/keys';
+import { useSession } from '@/shared/stores/session';
+import { Button } from './button';
+import { Icon } from './icon';
+import { Logo } from './logo';
+import { Text } from './text';
+
+const AWAY_MS = 5 * 60_000;
+
+/** The app lock: Splash until the phone says it's you, at launch and after five minutes away. */
+export function LockGate({ children }: { children: ReactNode }) {
+  const { unlocked, setUnlocked } = useSession();
+  const [failed, setFailed] = useState(false);
+  const [name, setName] = useState('Face ID');
+  const [opened, setOpened] = useState(() => !hasMainKey());
+  const left = useRef<number | null>(null);
+
+  const ask = useCallback(() => {
+    unlock()
+      .then((ok) => {
+        setUnlocked(ok);
+        setFailed(!ok);
+        if (ok) setOpened(true);
+      })
+      .catch(() => setFailed(true));
+  }, [setUnlocked]);
+
+  useEffect(() => {
+    void biometricName().then(setName);
+    if (hasMainKey()) ask();
+    // Nothing to protect before there is a key.
+    else setUnlocked(true);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'background') left.current = Date.now();
+      else if (s === 'active' && left.current) {
+        const away = Date.now() - left.current;
+        left.current = null;
+        if (away >= AWAY_MS && hasMainKey()) {
+          setFailed(false);
+          setUnlocked(false);
+          ask();
+        }
+      }
+    });
+    return () => sub.remove();
+  }, [ask, setUnlocked]);
+
+  return (
+    <View className="flex-1 bg-bg">
+      {opened ? children : null}
+      {unlocked ? null : (
+        <View
+          className="absolute inset-0 items-center justify-center gap-6 bg-bg"
+          accessibilityViewIsModal
+          testID="splash"
+        >
+          <Logo large />
+          <Text variant="title">Logos</Text>
+          {failed ? (
+            <Button
+              icon="finger"
+              label="Unlock"
+              onPress={() => {
+                setFailed(false);
+                ask();
+              }}
+            />
+          ) : (
+            <View className="flex-row items-center gap-2">
+              <Icon name="refresh" size={16} color="accent" />
+              <Text variant="sub">{`Unlocking with ${name}`}</Text>
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}

@@ -48,7 +48,8 @@
         "expo-local-authentication",
         { "faceIDPermission": "Logos Wallet uses Face ID to confirm payments and votes." }
       ],
-      "expo-build-properties"
+      "expo-build-properties",
+      "react-native-quick-crypto"
     ],
     "experiments": { "typedRoutes": false }
   }

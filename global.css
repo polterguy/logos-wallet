@@ -87,6 +87,6 @@
     --input: var(--glass-card);
     --ring: var(--accent);
     --muted-foreground: var(--ink3);
-    --destructive: var(--danger);
+    --destructive: var(--danger); --knob: #ffffff; --qr: #ecf1f6;
   }
 }
