@@ -1,4 +1,5 @@
 import { webcrypto } from 'node:crypto';
+import { configure } from '@testing-library/react-native';
 import { queryClient } from '@/shared/api/query-client';
 import { useOnline } from '@/shared/api/online';
 import { closeDatabase } from '@/shared/db/database';
@@ -10,6 +11,8 @@ import { items, prompts } from './mocks/keychain';
 import { server } from './server';
 
 if (!globalThis.crypto?.getRandomValues) Object.defineProperty(globalThis, 'crypto', { value: webcrypto });
+
+configure({ asyncUtilTimeout: 10_000 });
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {

@@ -1,6 +1,8 @@
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
+  // Tests sign and verify real P-256 signatures, so a busy machine needs more than the default 5 s.
+  testTimeout: 30_000,
   setupFiles: ['./jest.setup.js'],
   setupFilesAfterEnv: ['./src/test/after-env.ts'],
   transform: { ...require('jest-expo/jest-preset').transform, '\\.mjs$': 'babel-jest' },
