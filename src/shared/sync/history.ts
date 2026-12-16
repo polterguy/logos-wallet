@@ -72,22 +72,22 @@ export function walletHistory(entries: EntryRow[], key: string): HistoryItem[] {
 export type BalancePoint = { time: number; balance: bigint };
 
 /**
- * The balance over time. An entry with no time of its own takes the next known one, so a chart never claims something
- * happened later than it did.
+ * The balance over time. An entry from the first download may have no time. It keeps its place in the ledger's order and
+ * counts as having happened by the last known time before it, or as the starting balance, so a chart never shows old
+ * money as new.
  */
 export function balanceSeries(items: HistoryItem[], balance: bigint, now: number): BalancePoint[] {
-  const timed: BalancePoint[] = [];
+  const points: BalancePoint[] = [];
   // After a squash the first entries are gone, so count back from the verified balance instead of up from zero.
   let running = balance - items.reduce((sum, i) => sum + i.change, 0n);
-  let next = now;
-  const times = new Array<number>(items.length);
-  for (let i = items.length - 1; i >= 0; i--) times[i] = next = Math.min(items[i].time ?? next, next);
-  items.forEach((item, i) => {
+  let time = 0;
+  for (const item of items) {
+    time = Math.max(time, item.time ?? 0);
     running += item.change;
-    timed.push({ time: times[i], balance: running });
-  });
-  timed.push({ time: now, balance });
-  return timed;
+    points.push({ time, balance: running });
+  }
+  points.push({ time: now, balance });
+  return points;
 }
 
 /** The balance at a moment, from a series in time order. */

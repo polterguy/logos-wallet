@@ -46,7 +46,8 @@ export function percent(part: bigint, whole: bigint, decimals = 1): string {
   if (whole === 0n) return '0%';
   const scale = 10n ** BigInt(decimals);
   const v = (part * 100n * scale) / whole;
-  return `${formatAmount(v, decimals)}%`;
+  // A small share is still a share: never round it down to nothing.
+  return v === 0n && part > 0n ? `<${formatAmount(1n, decimals)}%` : `${formatAmount(v, decimals)}%`;
 }
 
 export const signedPercent = (ratio: number) =>

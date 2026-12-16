@@ -39,10 +39,8 @@ export const pairPath = (p: PairSummary) => `/exchange/pair/${p.a.id}-${p.b.id}`
 
 export function MarketsScreen({
   onOpen,
-  embedded,
 }: {
   /** On wide screens a pair opens beside the list. */ onOpen?: (p: PairSummary) => void;
-  embedded?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>('yours');
   const { pairs, isLoading } = usePairs();
@@ -66,17 +64,15 @@ export function MarketsScreen({
       width="list"
       onRefresh={syncAll}
       right={
-        embedded ? undefined : (
-          <>
-            <IconButton
-              icon="clock"
-              label="Your trades"
-              badge={open}
-              onPress={() => router.push('/exchange/trades')}
-            />
-            <IconButton icon="plus" label="New deal" onPress={() => router.push('/exchange/deal/new')} />
-          </>
-        )
+        <>
+          <IconButton
+            icon="clock"
+            label="Your trades"
+            badge={open}
+            onPress={() => router.push('/exchange/trades')}
+          />
+          <IconButton icon="plus" label="New deal" onPress={() => router.push('/exchange/deal/new')} />
+        </>
       }
     >
       {economies.length < 2 ? (

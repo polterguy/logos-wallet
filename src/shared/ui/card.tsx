@@ -55,9 +55,14 @@ export function Row({
   accessibilityLabel,
 }: RowProps) {
   const body = (
-    <View className={cn('min-h-row flex-row items-center gap-3 px-3.5 py-3', selected && 'bg-accent-soft')}>
+    <View
+      className={cn(
+        'min-h-row flex-row flex-wrap items-center justify-end gap-3 px-3.5 py-3',
+        selected && 'bg-accent-soft',
+      )}
+    >
       {left ?? (icon ? <Icon name={icon} color={iconColor} /> : null)}
-      <View className="shrink grow basis-24 gap-0.5">
+      <View className="min-w-24 shrink grow basis-24 gap-0.5">
         <Text variant="row">{title}</Text>
         {subtitle ? <Text variant={mono ? 'mono-sm' : 'sub'}>{subtitle}</Text> : null}
       </View>

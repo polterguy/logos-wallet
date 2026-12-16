@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeInUp, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLayout } from '@/shared/lib/layout';
 import { useLessMotion } from '@/shared/lib/motion';
 import { useChrome } from '@/shared/stores/chrome';
 import { useToast, type ToastTone } from '@/shared/stores/toast';
@@ -21,6 +22,7 @@ export function ToastHost() {
   const { toast, hide } = useToast();
   const insets = useSafeAreaInsets();
   const less = useLessMotion();
+  const { dual, width } = useLayout();
   const backdropId = useChrome((s) => s.backdropId);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function ToastHost() {
     <View
       pointerEvents="none"
       className="absolute inset-x-0 items-center px-5"
-      style={{ top: Math.max(insets.top + 8, 62) }}
+      style={{ top: Math.max(insets.top + 8, 62), right: dual ? width / 2 : 0 }}
     >
       <Animated.View
         key={toast.id}

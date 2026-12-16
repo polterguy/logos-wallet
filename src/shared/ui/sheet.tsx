@@ -14,6 +14,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLayout } from '@/shared/lib/layout';
 import { haptic } from '@/shared/lib/haptics';
 import { Glass } from './glass';
 import { Text } from './text';
@@ -42,6 +43,7 @@ export function Sheet({ open, onClose, title, children, shake = 0 }: SheetProps)
   const ref = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
+  const { dual } = useLayout();
   const x = useSharedValue(0);
 
   // Dismissing a sheet that never opened leaves it unable to open later.
@@ -68,7 +70,13 @@ export function Sheet({ open, onClose, title, children, shake = 0 }: SheetProps)
       maxDynamicContentSize={height * 0.86}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      style={width > 640 ? { marginHorizontal: (width - 560) / 2 } : undefined}
+      style={
+        dual
+          ? { marginRight: width / 2 + 20, marginLeft: 12 }
+          : width > 640
+            ? { marginHorizontal: (width - 560) / 2 }
+            : undefined
+      }
       accessible={false}
     >
       <BottomSheetScrollView

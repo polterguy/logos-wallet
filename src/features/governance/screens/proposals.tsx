@@ -35,7 +35,13 @@ const EMPTY: Record<Tab, [string, string]> = {
   rejected: ['Nothing rejected', 'Proposals stay visible, so anyone can see what was asked.'],
 };
 
-export function ProposalsScreen({ switcher }: { switcher?: ReactNode }) {
+export function ProposalsScreen({
+  switcher,
+  onOpen,
+}: {
+  switcher?: ReactNode;
+  onOpen?: (id: string) => void;
+}) {
   const economy = useCurrentEconomy();
   const mine = useMyWallet(economy?.id);
   const follow = useFollow(economy);
@@ -119,6 +125,7 @@ export function ProposalsScreen({ switcher }: { switcher?: ReactNode }) {
             status={x.status}
             created={x.created}
             elder={mine.elder}
+            onOpen={onOpen}
           />
         ))
       ) : online ? (

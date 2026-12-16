@@ -101,6 +101,8 @@ export const keepReason = (text: string) =>
   text.trim() && setSetting(`reason:${hashReason(text)}`, text.trim());
 export const reasonText = (hash: string | undefined) => (hash ? getSetting(`reason:${hash}`) : undefined);
 
+export const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+
 export function supplyImpact(
   amount: string,
   state: EconomyState,

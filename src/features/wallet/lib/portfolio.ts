@@ -30,7 +30,12 @@ export type Holding = {
 
 export function startOf(range: Range, holdings: Holding[], now: number): number {
   if (range !== 'All') return now - SECONDS[range];
-  const first = holdings.flatMap((h) => h.series.slice(0, 1).map((p) => p.time));
+  const first = holdings.flatMap((h) =>
+    h.series
+      .map((p) => p.time)
+      .filter((t) => t > 0)
+      .slice(0, 1),
+  );
   return Math.min(now - 86400, ...first);
 }
 

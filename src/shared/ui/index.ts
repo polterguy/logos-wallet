@@ -4,6 +4,7 @@ export { Avatar, ChangeChip, Chip, ChipPicker, Notice, Segmented, type ChipTone 
 export { ConnectionBanner, EmptyState, LiveDot, Skeleton, SkeletonRows } from './feedback';
 export { Glass } from './glass';
 export { Icon, type IconName } from './icon';
+export { Panes } from './panes';
 export { Pressable } from './pressable';
 export { ProgressBar, Ring, VoteBar } from './progress';
 export { Qr, QrScanner } from './qr';

@@ -20,16 +20,15 @@ const RAIL_ITEM = 64;
 
 /** The floating glass bubble on phones, or the rail on wide windows. The pill slides to the active tab. */
 export function TabBar({ items, active, onSelect }: Props) {
-  const { rail } = useLayout();
+  const { rail, dual } = useLayout();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { backdropId, tabBar } = useChrome();
   const [peek, setPeek] = useState<TabItem | null>(null);
   const less = useLessMotion();
 
-  const step = rail
-    ? RAIL_ITEM
-    : (Math.min(width - 32, BUBBLE.width) - BUBBLE.padding * 2 - 2) / items.length;
+  const bubble = Math.min((dual ? width / 2 : width) - 32, BUBBLE.width);
+  const step = rail ? RAIL_ITEM : (bubble - BUBBLE.padding * 2 - 2) / items.length;
   const at = useSharedValue(active * step);
   useEffect(() => at.set(less ? active * step : withTiming(active * step, MOVE)), [active, step, less, at]);
   const pill = useAnimatedStyle(() => ({
@@ -87,12 +86,12 @@ export function TabBar({ items, active, onSelect }: Props) {
     <View
       pointerEvents="box-none"
       className="absolute inset-x-0 items-center"
-      style={{ bottom: Math.max(insets.bottom - 8, 0) + 12 }}
+      style={{ bottom: Math.max(insets.bottom - 8, 0) + 12, right: dual ? width / 2 : 0 }}
     >
       <Glass
         variant="bar"
         backdropId={backdropId}
-        style={{ width: Math.min(width - 32, BUBBLE.width), paddingHorizontal: BUBBLE.padding }}
+        style={{ width: bubble, paddingHorizontal: BUBBLE.padding }}
         className="h-16 flex-row items-center"
       >
         <Animated.View

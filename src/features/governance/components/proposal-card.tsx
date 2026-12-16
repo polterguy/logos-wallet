@@ -5,7 +5,15 @@ import { useNames } from '@/shared/db/hooks';
 import { duration, now, serverTime, shortDay } from '@/shared/lib/time';
 import { useVerifiedState } from '@/shared/sync';
 import { Button, Card, Chip, Icon, Pressable, Skeleton, Text, VoteBar } from '@/shared/ui';
-import { LABELS, reasonText, tally, tallyWords, titleOf, type ParsedProposal } from '../lib/proposal';
+import {
+  LABELS,
+  reasonText,
+  sentence,
+  tally,
+  tallyWords,
+  titleOf,
+  type ParsedProposal,
+} from '../lib/proposal';
 import { useProposal } from '../queries/governance';
 import { openProposal, VoteButtons } from './vote-buttons';
 
@@ -15,12 +23,15 @@ export function ProposalCard({
   status,
   created,
   elder,
+  onOpen = openProposal,
 }: {
   economy: EconomyRow;
   proposal: ParsedProposal;
   status: Proposal['status'];
   created: string | null;
   elder: boolean;
+  /** Opens it beside the list on wide screens. */
+  onOpen?: (id: string) => void;
 }) {
   const names = useNames();
   const state = useVerifiedState(economy.id);
@@ -45,13 +56,14 @@ export function ProposalCard({
         ? `Proposed ${shortDay(made)}`
         : '';
   const reason = reasonText(p.reason);
+  const by = p.proposer === names.me ? 'you' : names.of(p.proposer);
   const title = titleOf(p, economy, names.of);
   return (
     <Card testID={`proposal-${p.type}`}>
       <Pressable
         scaleTo={0.99}
         accessibilityLabel={`${title}. ${votes ? tallyWords(votes, status) : ''}`}
-        onPress={() => openProposal(p.id)}
+        onPress={() => onOpen(p.id)}
       >
         <View className="gap-2.5">
           <View className="flex-row flex-wrap items-center justify-between gap-2">
@@ -61,7 +73,7 @@ export function ProposalCard({
           <Text variant="heading" className="text-button">
             {title}
           </Text>
-          <Text variant="sub">{`${reason ? `${reason} ` : ''}Proposed by ${names.of(p.proposer)}.`}</Text>
+          <Text variant="sub">{`${reason ? `${sentence(reason)} ` : ''}Proposed by ${by}.`}</Text>
           {votes ? (
             <>
               <VoteBar yes={votes.yes.length} total={votes.elders} label={tallyWords(votes, status)} />
@@ -83,7 +95,7 @@ export function ProposalCard({
             <Text variant="sub" tone={mine === 'yes' ? 'accent' : 'danger'}>{`You voted ${mine}`}</Text>
           </View>
           {open ? (
-            <Button size="small" variant="secondary" label="Details" onPress={() => openProposal(p.id)} />
+            <Button size="small" variant="secondary" label="Details" onPress={() => onOpen(p.id)} />
           ) : null}
         </>
       ) : open && elder && votes ? (

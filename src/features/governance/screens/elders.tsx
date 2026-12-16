@@ -6,7 +6,7 @@ import { useMyWallet, useVerifiedState } from '@/shared/sync';
 import { Avatar, Button, Chip, EmptyState, ListCard, Notice, Row, Screen } from '@/shared/ui';
 import { useDelegates } from '../queries/governance';
 
-export function EldersScreen() {
+export function EldersScreen({ embedded }: { embedded?: boolean }) {
   const economy = useCurrentEconomy();
   const state = useVerifiedState(economy?.id);
   const mine = useMyWallet(economy?.id);
@@ -37,7 +37,7 @@ export function EldersScreen() {
     <Screen
       title="Elders"
       subtitle={`${economy.name} · ${plural(elders.length, 'elder')} · version ${state.eldersVersion}`}
-      back
+      back={!embedded}
       width="list"
     >
       <Notice

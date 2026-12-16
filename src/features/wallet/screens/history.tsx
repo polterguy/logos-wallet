@@ -44,7 +44,7 @@ function group(items: HistoryItem[]): Line[] {
   return lines;
 }
 
-export function HistoryScreen({ switcher }: { switcher?: ReactNode }) {
+export function HistoryScreen({ switcher, embedded }: { switcher?: ReactNode; embedded?: boolean }) {
   const economy = useCurrentEconomy();
   const history = useHistory(economy);
   const [filter, setFilter] = useState<Filter>('all');
@@ -59,7 +59,7 @@ export function HistoryScreen({ switcher }: { switcher?: ReactNode }) {
     <Screen
       title="History"
       subtitle={economy?.name}
-      back
+      back={!embedded}
       scroll={false}
       width="list"
       right={<IconButton icon="cog" label="Filter" onPress={() => setOpen(true)} />}

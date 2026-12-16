@@ -4,6 +4,7 @@ import { useCallback, useId, useState, type ReactElement, type ReactNode } from 
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { queryClient } from '@/shared/api/query-client';
 import { cn } from '@/shared/lib/cn';
 import { useLayout } from '@/shared/lib/layout';
 import { useChrome } from '@/shared/stores/chrome';
@@ -67,6 +68,8 @@ export function Screen({
   useFocusEffect(
     useCallback(() => {
       useChrome.getState().set({ backdropId, tabBar });
+      // Coming back to a screen refreshes what may have changed meanwhile (frontend.md 7.4).
+      void queryClient.refetchQueries({ type: 'active', stale: true });
     }, [backdropId, tabBar]),
   );
 

@@ -24,7 +24,7 @@ import {
   VoteBar,
 } from '@/shared/ui';
 import { VoteButtons } from '../components/vote-buttons';
-import { LABELS, reasonText, supplyImpact, tally, tallyWords, titleOf } from '../lib/proposal';
+import { LABELS, reasonText, sentence, supplyImpact, tally, tallyWords, titleOf } from '../lib/proposal';
 import { useProposal } from '../queries/governance';
 
 const STATUS = {
@@ -97,12 +97,12 @@ export function ProposalDetailScreen({
       </Text>
       <Text tone="ink2">
         {[
-          reason,
+          reason && sentence(reason),
           impact && detail.status !== 'executed'
             ? `Supply goes from ${formatAmount(impact.before, economy.precision)} to ${formatAmount(impact.after, economy.precision)} ${economy.symbol}, so every other holder's share falls by ${impact.dilution}.`
             : undefined,
           p.type === 'server.migrate' ? 'Every wallet follows the move once it executes.' : undefined,
-          `Proposed by ${names.of(p.proposer)}.`,
+          `Proposed by ${p.proposer === names.me ? 'you' : names.of(p.proposer)}.`,
         ]
           .filter(Boolean)
           .join(' ')}
@@ -167,7 +167,15 @@ export function ProposalDetailScreen({
         </Card>
       ) : (
         <ListCard>
-          <Row icon="clock" title={open ? 'Voting closes' : 'Voting closed'} subtitle={dateTime(p.expires)} />
+          {detail.status === 'executed' ? (
+            <Row icon="hash" title="Proposal id" subtitle={p.id} mono />
+          ) : (
+            <Row
+              icon="clock"
+              title={open ? 'Voting closes' : 'Voting closed'}
+              subtitle={dateTime(p.expires)}
+            />
+          )}
           {p.server ? <Row icon="server" title="New home server" subtitle={p.server} mono /> : null}
           {p.elder ? <Row icon="key" title="Elder’s key" subtitle={p.elder} mono /> : null}
         </ListCard>
