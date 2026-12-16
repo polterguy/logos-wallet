@@ -2,7 +2,7 @@ import type { EconomyRow as Economy } from '@/shared/db/economies';
 import { money, plural } from '@/shared/lib/format';
 import { walletIn, useVerifiedState } from '@/shared/sync';
 import { Avatar, Chip, Icon, Row } from '@/shared/ui';
-import { usePendingCount } from '../queries';
+import { usePendingCount } from '../queries/economies';
 
 export const movedAway = (e: Economy) => (JSON.parse(e.genesis) as { server: string }).server !== e.home;
 

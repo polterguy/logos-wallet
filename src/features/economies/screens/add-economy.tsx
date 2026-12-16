@@ -24,8 +24,8 @@ import {
   ValueRow,
 } from '@/shared/ui';
 import { RegisterButton } from '../components/register-button';
-import { useAddEconomy, useFindEconomy } from '../queries';
-import { addEconomySchema, type AddEconomyForm } from '../schemas';
+import { useAddEconomy, useFindEconomy } from '../queries/economies';
+import { addEconomySchema, type AddEconomyForm } from '../schemas/economies';
 
 /** Adding is always by id: the server has to prove it serves that economy (frontend.md 7.1). */
 export function AddEconomyScreen({ id, server }: { id?: string; server?: string }) {

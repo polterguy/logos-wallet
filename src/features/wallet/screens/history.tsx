@@ -18,7 +18,7 @@ import {
   useTabSpace,
 } from '@/shared/ui';
 import { HistoryRow } from '../components/history-row';
-import { useHistory } from '../queries';
+import { useHistory } from '../queries/wallet';
 
 type Filter = 'all' | HistoryKind;
 const FILTERS: { value: Filter; label: string }[] = [

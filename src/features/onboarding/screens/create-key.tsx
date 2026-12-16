@@ -6,7 +6,7 @@ import { faceIdOn } from '@/shared/keys';
 import { fingerprint } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
 import { Button, Card, Glass, Icon, Notice, Screen, Skeleton, SwitchRow, Text } from '@/shared/ui';
-import { useBiometricName, useCreatedKey, useFaceIdSwitch } from '../queries';
+import { useBiometricName, useCreatedKey, useFaceIdSwitch } from '../queries/onboarding';
 
 export function CreateKeyScreen() {
   const key = useCreatedKey();

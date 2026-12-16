@@ -34,8 +34,8 @@ import { HistoryRow } from '../components/history-row';
 import { HomeSkeleton } from '../components/home-skeleton';
 import { ProfileButton } from '../components/profile-button';
 import { useWaitingItems, WaitingSheet } from '../components/waiting-sheet';
-import { RANGE_WORDS, RANGES, type Holding, type Range } from '../portfolio';
-import { useHoldings, usePortfolio } from '../queries';
+import { RANGE_WORDS, RANGES, type Holding, type Range } from '../lib/portfolio';
+import { useHoldings, usePortfolio } from '../queries/wallet';
 
 export function HomeScreen({ switcher }: { switcher?: ReactNode }) {
   const [range, setRange] = useState<Range>('1W');

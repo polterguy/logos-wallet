@@ -9,8 +9,8 @@ import { BackupError } from '@/shared/keys';
 import { fingerprint, plural } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
 import { Avatar, Button, Card, Icon, LinkButton, ListCard, Row, Screen, Sheet, Text } from '@/shared/ui';
-import { useImportKey, usePickBackup, useRestore } from '../queries';
-import { importKeySchema, restoreSchema } from '../schemas';
+import { useImportKey, usePickBackup, useRestore } from '../queries/onboarding';
+import { importKeySchema, restoreSchema } from '../schemas/onboarding';
 
 export function RestoreScreen() {
   const toast = useToast((s) => s.show);

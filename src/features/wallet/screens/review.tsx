@@ -17,9 +17,9 @@ import {
   SkeletonRows,
   useConfirmLabel,
 } from '@/shared/ui';
-import { reviewOf } from '../components/review';
-import { showNotSent, showSent } from '../outcome';
-import { usePrepareTransfer, useTransfer } from '../queries';
+import { reviewOf } from '../lib/review';
+import { showNotSent, showSent } from '../lib/outcome';
+import { usePrepareTransfer, useTransfer } from '../queries/wallet';
 
 /** Full-screen review for a scanned payment request. Its amount and recipient came from a code, so they are checked here. */
 export function ReviewScreen({ to, economyId, amount }: { to: string; economyId: string; amount?: string }) {

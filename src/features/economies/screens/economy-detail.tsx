@@ -28,9 +28,9 @@ import {
   Text,
 } from '@/shared/ui';
 import { BarChart, LineChart } from '@/shared/ui/charts';
-import { supplySteps, transfersPerDay } from '../components/charts';
+import { supplySteps, transfersPerDay } from '../lib/charts';
 import { RegisterButton } from '../components/register-button';
-import { useLatestCheckpoint, useStats } from '../queries';
+import { useLatestCheckpoint, useStats } from '../queries/economies';
 
 export function EconomyDetailScreen({ id }: { id: string }) {
   const economy = useEconomies().data?.find((e) => e.id === id);

@@ -6,7 +6,7 @@ import { withXp } from '@/shared/lib/progress';
 import { useToast } from '@/shared/stores/toast';
 import { buildRegister } from '@/shared/sync';
 import { Button, SignSheet } from '@/shared/ui';
-import { useRegister } from '../queries';
+import { useRegister } from '../queries/economies';
 
 /** "Register my wallet here", with its sign sheet and the toast. */
 export function RegisterButton({ economy }: { economy: EconomyRow }) {

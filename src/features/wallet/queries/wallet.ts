@@ -20,7 +20,7 @@ import {
   walletIn,
   type HistoryItem,
 } from '@/shared/sync';
-import { portfolio, type Holding, type Range } from './portfolio';
+import { portfolio, type Holding, type Range } from '../lib/portfolio';
 
 /** One row per economy this key is registered in, with its balance and its value (frontend.md 10.1). */
 export function useHoldings() {

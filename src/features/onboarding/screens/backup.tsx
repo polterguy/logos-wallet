@@ -7,8 +7,8 @@ import { FormInput } from '@/shared/forms';
 import { withXp } from '@/shared/lib/progress';
 import { useToast } from '@/shared/stores/toast';
 import { Button, Card, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
-import { useSaveBackup } from '../queries';
-import { newPassphraseSchema, strengthHint, type NewPassphrase } from '../schemas';
+import { useSaveBackup } from '../queries/onboarding';
+import { newPassphraseSchema, strengthHint, type NewPassphrase } from '../schemas/onboarding';
 
 /** Used by onboarding, and again from Settings for a new passphrase. */
 export function BackupScreen({ onboarding = true }: { onboarding?: boolean }) {

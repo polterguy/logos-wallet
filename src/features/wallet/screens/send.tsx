@@ -11,11 +11,11 @@ import { money } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
 import { useFollow, useMyWallet } from '@/shared/sync';
 import { Button, Card, ChipPicker, EmptyState, Screen, SignSheet, ValueRow } from '@/shared/ui';
-import { reviewOf } from '../components/review';
-import { showNotSent, showSent } from '../outcome';
-import { usualTransfer } from '../portfolio';
-import { useHistory, usePrepareTransfer, useTransfer } from '../queries';
-import { sendSchema, type SendForm } from '../schemas';
+import { reviewOf } from '../lib/review';
+import { showNotSent, showSent } from '../lib/outcome';
+import { usualTransfer } from '../lib/portfolio';
+import { useHistory, usePrepareTransfer, useTransfer } from '../queries/wallet';
+import { sendSchema, type SendForm } from '../schemas/wallet';
 
 const QUICK = ['10', '25', '50', '250'];
 

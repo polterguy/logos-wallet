@@ -21,7 +21,7 @@ import {
   Sheet,
   Text,
 } from '@/shared/ui';
-import { useProfile, type Profile } from '../progress';
+import { useProfile, type Profile } from '../hooks/use-profile';
 
 const next = (p: Profile): { title: string; subtitle: string; to: string } | undefined => {
   const has = (id: string) => p.badges.find((b) => b.id === id)?.earned;

@@ -13,7 +13,7 @@ import { usePreferences } from '@/shared/stores/preferences';
 import { useToast } from '@/shared/stores/toast';
 import { useMyWallet } from '@/shared/sync';
 import { Button, Card, EmptyState, IconButton, LinkButton, Notice, Qr, Screen, Text } from '@/shared/ui';
-import { requestSchema } from '../schemas';
+import { requestSchema } from '../schemas/wallet';
 
 export function ReceiveScreen({ switcher }: { switcher?: ReactNode }) {
   const economy = useCurrentEconomy();

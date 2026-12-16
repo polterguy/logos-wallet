@@ -5,7 +5,7 @@ import { getSetting } from '@/shared/db/settings';
 import { useEconomyStore } from '@/shared/stores/economy';
 import { plural } from '@/shared/lib/format';
 import { ListCard, Row, Sheet, Text, type IconName } from '@/shared/ui';
-import { useWaiting } from '../queries';
+import { useWaiting } from '../queries/wallet';
 
 type Waiting = { key: string; icon: IconName; title: string; subtitle: string; go: () => void };
 const wants = (kind: string) => getSetting(`notify:${kind}`) !== 'off';
