@@ -19,8 +19,8 @@ name: 3 Fund a road repair
 - hideKeyboard
 - tapOn:
     id: 'field-recipient'
+# The field closes its own keyboard once it holds a whole key.
 - inputText: ${SHOP}
-- hideKeyboard
 - scrollUntilVisible:
     element:
       id: 'field-reason'

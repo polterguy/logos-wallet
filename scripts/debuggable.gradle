@@ -1,0 +1,5 @@
+// Makes the release build readable with `adb run-as`, for Maestro journey 5 only. Never ship a build made with it.
+// Run in android/: ./gradlew :app:assembleRelease -I ../scripts/debuggable.gradle
+gradle.beforeProject { project ->
+  if (project.path == ':app') project.afterEvaluate { project.android.buildTypes.release.debuggable = true }
+}

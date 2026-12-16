@@ -19,7 +19,7 @@ The next session reads this file first, then carries on at "What's left".
 | 11. Charts and game layer | Done |
 | 12. Settings and Operator | Done. The operator calls have never run against a server: they need a Magic login |
 | 13. Adaptive layouts and large text | Done. The hinge layout has not been seen on a foldable |
-| 14. Maestro journeys | Written. Results below |
+| 14. Maestro journeys | 1 to 5 pass on Android. 6 needs you: see below |
 
 ## Decisions
 
@@ -64,7 +64,31 @@ All from the app itself, on the iOS simulator, against both test servers:
 - Proposed a mint of 1.00 TEST with a reason and voted it through: entry 15, supply 1,000,001.00.
 - **Traded 1.00 TEST for 0.50 TESTB as maker.** The app claimed its half, then at once claimed the other side's for them. `scripts/test-taker.ts` played the other person.
 
-This left a throwaway wallet registered in both economies.
+This left a few throwaway wallets registered in the test economies.
+
+On Android, with Maestro: joined with a new wallet, paid 1.25 TEST, passed another mint of 1.00 TEST, and **traded as taker**. The app collected 0.50 TESTB without asking for a key, and both claim relays had registered the trade.
+
+## Maestro journeys
+
+Run on an Android 16 emulator against the live servers with `scripts/e2e.sh`, on the release build.
+
+| Journey | Result | How it differs from frontend.md §14.1 |
+| --- | --- | --- |
+| 1. Join an economy | Pass | Opens the economy's link instead of scanning it |
+| 2. Pay at a shop | Pass | 1.25 TEST, to stay under your limit. Link instead of scan |
+| 3. Fund a road repair | Pass | One elder, because the live economy has one. Two elders voting is in `govern.test.tsx` |
+| 4. Trade through a deal link | Pass | The app is the taker and a script is the maker |
+| 5. Catch a rewritten history | Pass | The phone's memory is changed instead of the server, because a LOGOS server must be a public https host. Needs a build made with `scripts/debuggable.gradle` |
+| 6. Move the economy | **Not run** | Needs an empty LOGOS server and its Magic login. The app's side is tested in `squash.test.ts` |
+
+On iOS none has run yet: see item 1 under "For Evangeline".
+
+## Bugs found by testing, and fixed
+
+- **Release builds could not create a key.** Expo Router loads some routes before `_layout.tsx`, so the random source came too late. It now loads in `src/entry.ts`, before the router. frontend.md §1 says to import it first in `app/_layout.tsx`, which only works in development.
+- **Android release builds crashed at launch.** R8 removed a constructor that WorkManager needs. `app.json` has a rule to keep it.
+- **The app could say "Nothing left your wallet" when it had.** This happened if a server accepted a payment and went down before the app could check. Now only a clear refusal counts as not sent, and an uncertain trade is never forgotten.
+- The app could turn Light by itself while the share sheet was open.
 
 ## Tests
 
@@ -75,9 +99,10 @@ This left a throwaway wallet registered in both economies.
 ## For Evangeline
 
 1. **Run `sudo DevToolsSecurity -enable`** if you want the Maestro journeys on iOS. Developer Mode is off on this Mac, and Xcode's UI testing won't start without it. Android doesn't need it.
-2. Run the phone checklist below.
+2. Run the phone checklist below. Test a **release** build too (`--configuration Release` on iOS, `--variant release` on Android): two bugs showed only there.
+   For journey 6, give me an empty LOGOS server with a Magic login, or run it yourself.
 3. Check the bundle id `io.ainiro.logoswallet` before the first store build.
-4. frontend.md §2.1 and CLAUDE.md still describe the old folder layout.
+4. frontend.md §2.1 and CLAUDE.md still describe the old folder layout, and §1 the old place of the random-values import.
 5. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
 
 ## Phone checklist
