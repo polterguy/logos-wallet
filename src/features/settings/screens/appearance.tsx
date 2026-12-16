@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { cn } from '@/shared/lib/cn';
 import { usePreferences, type ThemeChoice } from '@/shared/stores/preferences';
-import { Glass, Icon, Pressable, Screen, SwitchRow, Text, type IconName } from '@/shared/ui';
+import { Glass, Grow, Icon, Pressable, Screen, SwitchRow, Text, type IconName } from '@/shared/ui';
 import { themeVariables } from '@/shared/ui/theme';
 
 const CHOICES: { value: ThemeChoice; label: string; icon: IconName }[] = [
@@ -30,31 +30,31 @@ export function AppearanceScreen() {
         {CHOICES.map((c) => {
           const on = p.theme === c.value;
           return (
-            <Pressable
-              key={c.value}
-              className="min-w-24 flex-1 basis-24"
-              accessibilityRole="radio"
-              accessibilityLabel={c.label}
-              accessibilityState={{ checked: on }}
-              onPress={() => p.update({ theme: c.value })}
-            >
-              <Glass className={cn('gap-2 p-2 pb-2.5', on && 'border-2 border-accent')}>
-                <View className="h-24 flex-row overflow-hidden rounded-control">
-                  {c.value === 'system' ? (
-                    <>
-                      <Swatch theme="light" />
-                      <Swatch theme="dark" />
-                    </>
-                  ) : (
-                    <Swatch theme={c.value} />
-                  )}
-                </View>
-                <View className="flex-row flex-wrap items-center justify-center gap-1.5">
-                  <Icon name={c.icon} size={16} />
-                  <Text variant="chip">{c.label}</Text>
-                </View>
-              </Glass>
-            </Pressable>
+            <Grow key={c.value} base={96}>
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityLabel={c.label}
+                accessibilityState={{ checked: on }}
+                onPress={() => p.update({ theme: c.value })}
+              >
+                <Glass className={cn('gap-2 p-2 pb-2.5', on && 'border-2 border-accent')}>
+                  <View className="h-24 flex-row overflow-hidden rounded-control">
+                    {c.value === 'system' ? (
+                      <>
+                        <Swatch theme="light" />
+                        <Swatch theme="dark" />
+                      </>
+                    ) : (
+                      <Swatch theme={c.value} />
+                    )}
+                  </View>
+                  <View className="flex-row flex-wrap items-center justify-center gap-1.5">
+                    <Icon name={c.icon} size={16} />
+                    <Text variant="chip">{c.label}</Text>
+                  </View>
+                </Glass>
+              </Pressable>
+            </Grow>
           );
         })}
       </View>

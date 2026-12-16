@@ -12,7 +12,7 @@ export function ProfileButton() {
   const name = usePreferences((s) => s.name) || 'My wallet';
   return (
     <Pressable
-      className="self-start"
+      className="max-w-full self-start"
       accessibilityLabel={`${name}, level ${level.level}, ${level.name}. Open your profile`}
       onPress={() => router.push('/wallet/profile')}
     >

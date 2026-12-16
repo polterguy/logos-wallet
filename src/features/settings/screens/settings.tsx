@@ -43,9 +43,11 @@ export function SettingsScreen() {
           iconColor="accent"
           title="Keys and backup"
           subtitle={
-            backup.stale
-              ? 'Something was added since your last backup'
-              : 'Your key, delegate keys, encrypted backup'
+            !backup.savedAt
+              ? 'No backup yet'
+              : backup.stale
+                ? 'Something was added since your last backup'
+                : 'Your key, delegate keys, encrypted backup'
           }
           onPress={() => router.push('/settings/keys')}
         />

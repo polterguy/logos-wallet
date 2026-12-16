@@ -2,6 +2,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { Glass } from './glass';
+import { Grow } from './grow';
 import { Icon, type IconName } from './icon';
 import { Pressable, type PressableProps } from './pressable';
 import { Text } from './text';
@@ -59,7 +60,7 @@ export function Button({
       </Text>
     </View>
   );
-  return (
+  const button = (
     <Pressable
       accessibilityLabel={label}
       disabled={disabled || loading}
@@ -67,7 +68,7 @@ export function Button({
         if (variant === 'primary') haptic.tap();
         onPress?.(e);
       }}
-      className={cn(grow && 'min-w-24 flex-1 basis-24', (disabled || loading) && 'opacity-50', className)}
+      className={cn((disabled || loading) && 'opacity-50', className)}
       {...rest}
       accessibilityState={{ busy: !!loading, disabled: !!(disabled || loading) }}
     >
@@ -87,6 +88,7 @@ export function Button({
       )}
     </Pressable>
   );
+  return grow ? <Grow base={size === 'small' ? 92 : 102}>{button}</Grow> : button;
 }
 
 export function IconButton({

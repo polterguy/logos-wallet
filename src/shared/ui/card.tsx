@@ -2,6 +2,7 @@ import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { cn } from '@/shared/lib/cn';
 import { Glass, type GlassProps } from './glass';
+import { Grow } from './grow';
 import { Icon, type IconName } from './icon';
 import { Pressable } from './pressable';
 import { Text } from './text';
@@ -122,12 +123,14 @@ export function SectionTitle({ title, right }: { title: string; right?: ReactNod
 
 export function Stat({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
   return (
-    <Glass variant="card" className="min-w-20 flex-1 basis-20 gap-0.5 px-3 py-2.5">
-      <Text variant="small">{label}</Text>
-      <Text variant="heading" tabular>
-        {value}
-      </Text>
-      {children}
-    </Glass>
+    <Grow base={78}>
+      <Glass variant="card" className="grow gap-0.5 px-3 py-2.5">
+        <Text variant="small">{label}</Text>
+        <Text variant="heading" tabular>
+          {value}
+        </Text>
+        {children}
+      </Glass>
+    </Grow>
   );
 }

@@ -10,6 +10,7 @@ import {
   Button,
   Card,
   Glass,
+  Grow,
   Icon,
   IconButton,
   ListCard,
@@ -99,12 +100,14 @@ export function ProfileScreen() {
             ['Economies', p.economies],
           ] as const
         ).map(([label, n]) => (
-          <Glass key={label} className="min-w-20 flex-1 basis-20 items-center py-2.5">
-            <Text variant="heading">{n}</Text>
-            <Text variant="small" align="center">
-              {label}
-            </Text>
-          </Glass>
+          <Grow key={label} base={78}>
+            <Glass className="grow items-center px-1 py-2.5">
+              <Text variant="heading">{n}</Text>
+              <Text variant="small" align="center">
+                {label}
+              </Text>
+            </Glass>
+          </Grow>
         ))}
       </View>
       {step ? (
@@ -121,21 +124,22 @@ export function ProfileScreen() {
       <SectionTitle title="Badges" right={<Text variant="sub">{`${earned} of ${p.badges.length}`}</Text>} />
       <View className="flex-row flex-wrap gap-2.5">
         {p.badges.map((b) => (
-          <Glass
-            key={b.id}
-            className="min-w-24 flex-1 basis-24 items-center gap-2 px-1 py-3"
-            accessible
-            accessibilityLabel={`${b.name}, ${b.earned ? 'earned' : 'not earned yet'}`}
-          >
-            <View
-              className={`size-11 items-center justify-center rounded-full ${b.earned ? 'bg-accent-soft' : 'bg-muted'}`}
+          <Grow key={b.id} base={102}>
+            <Glass
+              className="grow items-center gap-2 px-1 py-3"
+              accessible
+              accessibilityLabel={`${b.name}, ${b.earned ? 'earned' : 'not earned yet'}`}
             >
-              <Icon name={b.earned ? b.icon : 'lock'} size={20} color={b.earned ? 'accent' : 'ink3'} />
-            </View>
-            <Text variant="chip" align="center">
-              {b.name}
-            </Text>
-          </Glass>
+              <View
+                className={`size-11 items-center justify-center rounded-full ${b.earned ? 'bg-accent-soft' : 'bg-muted'}`}
+              >
+                <Icon name={b.earned ? b.icon : 'lock'} size={20} color={b.earned ? 'accent' : 'ink3'} />
+              </View>
+              <Text variant="chip" align="center">
+                {b.name}
+              </Text>
+            </Glass>
+          </Grow>
         ))}
       </View>
       <Text variant="small">

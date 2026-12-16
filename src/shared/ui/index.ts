@@ -3,6 +3,7 @@ export { Card, CheckLine, ListCard, Row, SectionTitle, Stat, ValueRow } from './
 export { Avatar, ChangeChip, Chip, ChipPicker, Notice, Segmented, type ChipTone } from './chip';
 export { ConnectionBanner, EmptyState, LiveDot, Skeleton, SkeletonRows } from './feedback';
 export { Glass } from './glass';
+export { Grow } from './grow';
 export { Icon, type IconName } from './icon';
 export { Panes } from './panes';
 export { Pressable } from './pressable';
