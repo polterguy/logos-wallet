@@ -1,0 +1,19 @@
+#!/bin/bash
+# Stands in for xcodebuild while Maestro runs on an iOS simulator (scripts/e2e.sh puts this folder first on the PATH).
+# Maestro asks xcodebuild to start its test runner. When Xcode is older than macOS, its debugger never attaches and the
+# runner hangs, so this starts the same runner with simctl. Every other call goes to the real xcodebuild.
+[ "${1:-}" = test-without-building ] || exec /usr/bin/xcodebuild "$@"
+while [ $# -gt 0 ]; do
+  case $1 in
+    -xctestrun) FILES=$(dirname "$2") ;;
+    -destination) DEVICE=${2#*id=} ;;
+  esac
+  shift
+done
+RUNNER=dev.mobile.maestro-driver-iosUITests.xctrunner
+APP=$(find "$FILES" -name 'maestro-driver-iosUITests-Runner.app' -maxdepth 3 | head -1)
+[ -n "$APP" ] || { echo "Maestro's runner app isn't in $FILES"; exit 70; }
+xcrun simctl install "$DEVICE" "$APP" || exit 70
+SIMCTL_CHILD_PORT=$TEST_RUNNER_PORT xcrun simctl launch --terminate-running-process "$DEVICE" $RUNNER || exit 70
+# Maestro expects xcodebuild to live as long as the runner, and stops it when it's done.
+while xcrun simctl spawn "$DEVICE" launchctl list | grep -q "$RUNNER"; do sleep 2; done

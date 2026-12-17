@@ -19,7 +19,7 @@ The next session reads this file first, then carries on at "What's left".
 | 11. Charts and game layer | Done |
 | 12. Settings and Operator | Done. The operator calls have never run against a server: they need a Magic login |
 | 13. Adaptive layouts and large text | Done. The hinge layout has not been seen on a foldable |
-| 14. Maestro journeys | 1 to 5 pass on Android. On iOS, Maestro can't start yet, and 6 needs a server: see "For Evangeline" |
+| 14. Maestro journeys | 1 to 5 pass on Android and iOS. 6 needs a server: see "For Evangeline" |
 
 ## Decisions
 
@@ -94,18 +94,18 @@ On Android, with Maestro: joined with a new wallet, paid 1.25 TEST, passed anoth
 
 ## Maestro journeys
 
-Run on 17 December 2026 with the updated packages, against the live servers.
+Run on 17 December 2026 with React Native Reusables in, on the **release builds**, against the live servers.
 
-| Journey | Android, Maestro, release build | iOS, driven by script, development build | How it differs from frontend.md §14.1 |
+| Journey | Android | iOS simulator | How it differs from frontend.md §14.1 |
 | --- | --- | --- | --- |
-| 1. Join an economy | Pass | Creates the key and the backup. Saving the file in the share sheet is **not tested** | Opens the economy's link instead of scanning it |
-| 2. Pay at a shop | Pass | Pass, with the key typed on Send | 1.25 TEST, to stay under the limit. Link instead of scan |
+| 1. Join an economy | Pass | Pass, and the backup is saved to Files | Opens the economy's link instead of scanning it |
+| 2. Pay at a shop | Pass | Pass | 1.25 TEST, to stay under the limit. Link instead of scan |
 | 3. Fund a road repair | Pass | Pass | One elder, because the live economy has one. Two elders voting is in `govern.test.tsx` |
-| 4. Trade through a deal link | Pass, as taker | Pass, as maker | A script plays the other side |
+| 4. Trade through a deal link | Pass, as taker | Pass, as taker | A script plays the other side. The app as maker was checked on 16 December |
 | 5. Catch a rewritten history | Pass | Pass | The phone's memory is changed instead of the server, because a LOGOS server must be a public https host. On Android it needs a build made with `scripts/debuggable.gradle` |
 | 6. Move the economy | **Not run** | **Not run** | Needs an empty LOGOS server and its Magic login. The app's side is tested in `squash.test.ts` |
 
-**Maestro has not run on iOS.** Developer Mode is on now, but Xcode still can't start a UI test: its own first-launch setup never finished (`xcodebuild -checkFirstLaunchStatus` gives 69, not 0). The iOS column was run by pressing the app's buttons through the debugger, so it checks the app but not real touches. The flows are ready for iOS and have never run there, so expect to adjust a step or two.
+**How Maestro runs on iOS here.** Maestro starts its test runner through Xcode, and Xcode's debugger never attached to it, so the runner hung. This Mac has macOS 27.2 and Xcode 26.4; a newer Xcode may fix it. `scripts/ios-runner/xcodebuild` starts the same runner with `simctl` instead, and `scripts/e2e.sh` uses it by itself. In journey 1, "Save to Files" and "Save" belong to iOS and are tapped by position, for an iPhone 17 Pro.
 
 ## Bugs found by testing, and fixed
 
@@ -114,12 +114,12 @@ Run on 17 December 2026 with the updated packages, against the live servers.
 - **Android release builds crashed at launch.** R8 removed a constructor that WorkManager needs. `app.json` has a rule to keep it.
 - **The app could say "Nothing left your wallet" when it had.** This happened if a server accepted a payment and went down before the app could check. Now only a clear refusal counts as not sent, and an uncertain trade is never forgotten.
 - The app could turn Light by itself while the share sheet was open, and the iOS status bar was dark on dark in release builds.
+- With very large text, the Contacts button ran off the screen and tab names broke in the middle. Both now wrap.
 
 ## Not tested
 
 - **Real phones.** Everything here ran on simulators and emulators.
 - The camera. Codes were opened as links.
-- Creating a key in the iOS *release* build. It launches and shows the first screen, but nothing can tap it until Maestro works there. Creating one works in the iOS development build and the Android release build.
 - Operator tools, checkpoints, squashes, archives and delegate keys against a live server. Tests cover the elder side with a simulated one.
 - A foldable or dual-screen device, and background claims (iOS simulators don't run them).
 - How long scrypt takes on a mid-range phone.
@@ -132,12 +132,11 @@ Run on 17 December 2026 with the updated packages, against the live servers.
 
 ## For Evangeline
 
-1. **Run `sudo xcodebuild -runFirstLaunch`** to finish Xcode's setup. Then `PLATFORM=ios scripts/e2e.sh` can run the journeys on an iOS simulator.
-2. Run the phone checklist below.
-3. For journey 6, set up an empty LOGOS server and give its Magic login, or run it yourself.
-4. Choose a licence. `package.json` says MIT, which came from the setup, and there is no `LICENSE` file.
-5. Check the bundle id `io.ainiro.logoswallet` before the first store build. Android builds are signed with a debug key, so they can't go to a store.
-6. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
+1. Run the phone checklist below.
+2. For journey 6, set up an empty LOGOS server and give its Magic login, or run it yourself.
+3. Choose a licence. `package.json` says MIT, which came from the setup, and there is no `LICENSE` file.
+4. Check the bundle id `io.ainiro.logoswallet` before the first store build. Android builds are signed with a debug key, so they can't go to a store.
+5. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
 
 ## Phone checklist
 

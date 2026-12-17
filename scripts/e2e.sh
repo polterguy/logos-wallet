@@ -2,8 +2,7 @@
 # Runs the Maestro journeys against the live test economies.
 #   scripts/e2e.sh [1|2|3|4|5 ...]                  on an Android emulator with PIN 1234; all five by default
 #   PLATFORM=ios scripts/e2e.sh [1|2|3|4|5 ...]     on the booted iOS simulator
-# Needs: maestro on the PATH (or MAESTRO=/path/to/maestro), the app installed, .env.local. iOS also needs Developer Mode
-# on this Mac (sudo DevToolsSecurity -enable) and a finished Xcode setup (sudo xcodebuild -runFirstLaunch). Android's journey 5 needs a build made with scripts/debuggable.gradle.
+# Needs: maestro on the PATH (or MAESTRO=/path/to/maestro), the app installed, .env.local. Android's journey 5 needs a build made with scripts/debuggable.gradle.
 # Journey 6 (moving an economy) needs an empty LOGOS server and its Magic login: see PROGRESS.md.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -20,6 +19,8 @@ trap 'rm -rf "$OUT"; [ -n "$FACES" ] && kill "$FACES" 2>/dev/null' EXIT
 if [ "$PLATFORM" = ios ]; then
   DEVICE=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)
   [ -n "$DEVICE" ] || { echo "Boot an iOS simulator first"; exit 1; }
+  # Starts Maestro's test runner without Xcode's debugger, which hangs here. See the file.
+  export PATH="$PWD/scripts/ios-runner:$PATH"
   sim() { xcrun simctl spawn "$DEVICE" notifyutil "$@"; }
   sim -s com.apple.BiometricKit.enrollmentChanged 1 && sim -p com.apple.BiometricKit.enrollmentChanged
   # A face that matches, whenever the app asks for one.
@@ -63,7 +64,10 @@ rewrite_ios() {
 
 for n in "${@:-1 2 3 4 5}"; do for j in $n; do
   case $j in
-    1) run 1-join.yaml ;;
+    1)
+      # Files asks before it replaces the backup of an earlier run, where Maestro can't see the question.
+      [ "$PLATFORM" = ios ] && find ~/Library/Developer/CoreSimulator/Devices/"$DEVICE"/data/Containers/Shared -name 'logos-backup-*.lgb' -delete 2>/dev/null
+      run 1-join.yaml ;;
     2) run 2-pay.yaml -e KEY="$(value WALLET_A2_PKCS8)" -e SHOP="$(encoded "$(value FOUNDER_A_PUBLIC)")" ;;
     3) run 3-mint.yaml -e KEY="$(value FOUNDER_A_PKCS8)" -e SHOP="$(value WALLET_A2_PUBLIC)" ;;
     4)

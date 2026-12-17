@@ -8,7 +8,8 @@ appId: io.ainiro.logoswallet
 - extendedWaitUntil:
     visible: 'Add ${NAME}'
     timeout: 30000
-- assertVisible: 'Genesis hashes to this id'
+# On iOS a line or row is one element that reads its whole text, so these look for a part of it.
+- assertVisible: '.*Genesis hashes to this id'
 - tapOn: 'Add ${NAME}'
 - extendedWaitUntil:
     visible: '.*state hash matches'

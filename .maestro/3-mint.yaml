@@ -45,5 +45,5 @@ name: 3 Fund a road repair
 - runFlow: parts/unlock.yaml
 - tapOn: 'Executed'
 - extendedWaitUntil:
-    visible: '1 yes · 0 no · executed'
+    visible: '.*1 yes · 0 no · executed.*'
     timeout: 30000

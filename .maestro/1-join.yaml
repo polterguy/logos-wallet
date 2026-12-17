@@ -34,15 +34,14 @@ name: 1 Join an economy
     when:
       platform: iOS
     commands:
-      - tapOn: 'Save to Files'
-      - extendedWaitUntil:
-          visible: '^Save$'
-          timeout: 20000
-      - tapOn: '^Save$'
-      # A second run the same day finds the first run's file.
+      # 'Save to Files'. Maestro sees it, but with a place relative to the sheet, so a tap by name lands above it.
+      - waitForAnimationToEnd
       - tapOn:
-          text: 'Replace.*'
-          optional: true
+          point: '39%,88%'
+      # 'Save', on the Files screen. It is another app's, and Maestro can't see into it.
+      - waitForAnimationToEnd
+      - tapOn:
+          point: '87%,13%'
 - extendedWaitUntil:
     visible: 'Continue to my wallet'
     timeout: 10000
