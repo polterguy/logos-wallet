@@ -3,7 +3,7 @@
 #   scripts/e2e.sh [1|2|3|4|5 ...]                  on an Android emulator with PIN 1234; all five by default
 #   PLATFORM=ios scripts/e2e.sh [1|2|3|4|5 ...]     on the booted iOS simulator
 # Needs: maestro on the PATH (or MAESTRO=/path/to/maestro), the app installed, .env.local. iOS also needs Developer Mode
-# on this Mac (sudo DevToolsSecurity -enable). Android's journey 5 needs a build made with scripts/debuggable.gradle.
+# on this Mac (sudo DevToolsSecurity -enable) and a finished Xcode setup (sudo xcodebuild -runFirstLaunch). Android's journey 5 needs a build made with scripts/debuggable.gradle.
 # Journey 6 (moving an economy) needs an empty LOGOS server and its Magic login: see PROGRESS.md.
 set -uo pipefail
 cd "$(dirname "$0")/.."
