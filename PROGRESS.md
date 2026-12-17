@@ -4,22 +4,22 @@ The next session reads this file first, then carries on at "What's left".
 
 ## Status
 
-| Step (frontend.md §14) | State |
-| --- | --- |
-| 1. Project setup | Done on the simulator and emulator. **The test on real phones is yours**: see the checklist below |
-| 2. Shared | Done |
-| 3. Keys | Done |
-| 4. Onboarding | Done |
-| 5. Economies and sync | Done |
-| 6. Wallet | Done |
-| 7. Governance | Done |
-| 8. Ledger | Done |
-| 9. Elder tools | Done. Never run against a live checkpoint, because neither test server has one |
-| 10. Exchange | Done |
-| 11. Charts and game layer | Done |
-| 12. Settings and Operator | Done. The operator calls have never run against a server: they need a Magic login |
-| 13. Adaptive layouts and large text | Done. The hinge layout has not been seen on a foldable |
-| 14. Maestro journeys | 1 to 5 pass on Android and iOS. 6 needs a server: see "For Evangeline" |
+| Step (frontend.md §14)              | State                                                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 1. Project setup                    | Done on the simulator and emulator. **The test on real phones is yours**: see the checklist below |
+| 2. Shared                           | Done                                                                                              |
+| 3. Keys                             | Done                                                                                              |
+| 4. Onboarding                       | Done                                                                                              |
+| 5. Economies and sync               | Done                                                                                              |
+| 6. Wallet                           | Done                                                                                              |
+| 7. Governance                       | Done                                                                                              |
+| 8. Ledger                           | Done                                                                                              |
+| 9. Elder tools                      | Done. Never run against a live checkpoint, because neither test server has one                    |
+| 10. Exchange                        | Done                                                                                              |
+| 11. Charts and game layer           | Done                                                                                              |
+| 12. Settings and Operator           | Done. The operator calls have never run against a server: they need a Magic login                 |
+| 13. Adaptive layouts and large text | Done. The hinge layout has not been seen on a foldable                                            |
+| 14. Maestro journeys                | 1 to 5 pass on Android and iOS. 6 needs a server: see "For Evangeline"                            |
 
 ## Decisions
 
@@ -46,17 +46,17 @@ To add another: `npx @react-native-reusables/cli@latest add <name>`, then swap i
 
 These are ours, with the reason:
 
-| Ours | Why |
-| --- | --- |
-| `glass.tsx` | frontend.md §11.1 |
-| `sheet.tsx` | The library has no bottom sheet. It is on `@gorhom/bottom-sheet`, as the spec says |
-| `toast.tsx` | The library has no toast |
-| `tab-bar.tsx` | frontend.md §11.2 |
-| `pressable.tsx` | The shrink under a finger (design.md 6). The library's Button uses it |
-| `theme.ts` | The tokens for code that can't use classes, such as charts |
-| `blocks/charts`, `blocks/ring`, `blocks/qr` | The library has no charts, rings or QR codes |
-| `blocks/screen`, `panes`, `grow`, `lock-gate`, `logo`, `balance` | The app's frame, its lock, and layout for wide windows and large text |
-| `blocks/action-button`, `app-icon`, `badges`, `notice`, `pickers`, `rows`, `feedback`, `sign-sheet`, `status-screen`, `sync-steps` | Parts of this app, put together from the library's components |
+| Ours                                                                                                                               | Why                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `glass.tsx`                                                                                                                        | frontend.md §11.1                                                                  |
+| `sheet.tsx`                                                                                                                        | The library has no bottom sheet. It is on `@gorhom/bottom-sheet`, as the spec says |
+| `toast.tsx`                                                                                                                        | The library has no toast                                                           |
+| `tab-bar.tsx`                                                                                                                      | frontend.md §11.2                                                                  |
+| `pressable.tsx`                                                                                                                    | The shrink under a finger (design.md 6). The library's Button uses it              |
+| `theme.ts`                                                                                                                         | The tokens for code that can't use classes, such as charts                         |
+| `blocks/charts`, `blocks/ring`, `blocks/qr`                                                                                        | The library has no charts, rings or QR codes                                       |
+| `blocks/screen`, `panes`, `grow`, `lock-gate`, `logo`, `balance`                                                                   | The app's frame, its lock, and layout for wide windows and large text              |
+| `blocks/action-button`, `app-icon`, `badges`, `notice`, `pickers`, `rows`, `feedback`, `sign-sheet`, `status-screen`, `sync-steps` | Parts of this app, put together from the library's components                      |
 
 Two choices: the library's Input draws no box, because a native text field can't hold glass, so `Control` in `src/shared/forms` draws it. The Progress bar slides instead of growing, because only transforms may be animated.
 
@@ -96,14 +96,14 @@ On Android, with Maestro: joined with a new wallet, paid 1.25 TEST, passed anoth
 
 Run on 17 December 2026 with React Native Reusables in, on the **release builds**, against the live servers.
 
-| Journey | Android | iOS simulator | How it differs from frontend.md §14.1 |
-| --- | --- | --- | --- |
-| 1. Join an economy | Pass | Pass, and the backup is saved to Files | Opens the economy's link instead of scanning it |
-| 2. Pay at a shop | Pass | Pass | 1.25 TEST, to stay under the limit. Link instead of scan |
-| 3. Fund a road repair | Pass | Pass | One elder, because the live economy has one. Two elders voting is in `govern.test.tsx` |
-| 4. Trade through a deal link | Pass, as taker | Pass, as taker | A script plays the other side. The app as maker was checked on 16 December |
-| 5. Catch a rewritten history | Pass | Pass | The phone's memory is changed instead of the server, because a LOGOS server must be a public https host. On Android it needs a build made with `scripts/debuggable.gradle` |
-| 6. Move the economy | **Not run** | **Not run** | Needs an empty LOGOS server and its Magic login. The app's side is tested in `squash.test.ts` |
+| Journey                      | Android        | iOS simulator                          | How it differs from frontend.md §14.1                                                                                                                                      |
+| ---------------------------- | -------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Join an economy           | Pass           | Pass, and the backup is saved to Files | Opens the economy's link instead of scanning it                                                                                                                            |
+| 2. Pay at a shop             | Pass           | Pass                                   | 1.25 TEST, to stay under the limit. Link instead of scan                                                                                                                   |
+| 3. Fund a road repair        | Pass           | Pass                                   | One elder, because the live economy has one. Two elders voting is in `govern.test.tsx`                                                                                     |
+| 4. Trade through a deal link | Pass, as taker | Pass, as taker                         | A script plays the other side. The app as maker was checked on 16 December                                                                                                 |
+| 5. Catch a rewritten history | Pass           | Pass                                   | The phone's memory is changed instead of the server, because a LOGOS server must be a public https host. On Android it needs a build made with `scripts/debuggable.gradle` |
+| 6. Move the economy          | **Not run**    | **Not run**                            | Needs an empty LOGOS server and its Magic login. The app's side is tested in `squash.test.ts`                                                                              |
 
 **How Maestro runs on iOS here.** Maestro starts its test runner through Xcode, and Xcode's debugger never attached to it, so the runner hung. That was with macOS 27.2 and Xcode 26.4; Xcode 27.3 has not been tried without the stand-in. `scripts/ios-runner/xcodebuild` starts the same runner with `simctl` instead, and `scripts/e2e.sh` uses it by itself. In journey 1, "Save to Files" and "Save" belong to iOS and are tapped by position, for an iPhone 17 Pro.
 
@@ -111,7 +111,7 @@ Run on 17 December 2026 with React Native Reusables in, on the **release builds*
 
 ## Bugs found by testing, and fixed
 
-- **On iOS the backup screen could spin forever.** It happened when someone tapped "Save to Files" and closed the share sheet before Files opened, because React Native's `Share` never answers then. All sharing on iOS now goes through `modules/share-sheet`, a small Swift module that always says whether the file was saved. `expo-sharing` always answers too, but not whether the file was saved, so it could have marked a lost backup as saved. Checked on iOS 27.3: closing early, closing without choosing, cancelling in Files, cancelling and then saving, and saving. Closing without choosing failed once on an overloaded Mac, then passed five times; the cause wasn't proven. On an iPad only the opening of the sheet was checked. Journeys 1–5 passed again afterwards.
+- **On iOS the backup screen could spin forever.** It happened when someone tapped "Save to Files" and closed the share sheet before Files opened, because React Native's `Share` never answers then. All sharing on iOS now goes through `modules/share-sheet`, a small Swift module that always says whether the file was saved. `expo-sharing` always answers too, but not whether the file was saved, so it could have marked a lost backup as saved. Checked on iOS 27.3: closing early, closing without choosing, cancelling in Files, cancelling and then saving, and saving. Closing without choosing failed once on an overloaded Mac, then passed five times; the cause wasn't proven. The same five cases passed on an iPad Pro 13-inch simulator, where the sheet is a pop-up. Journeys 1–5 passed again afterwards.
 - **On Android the keyboard covered every sheet with a text field**, its button included, and the bottom of forms. Sheets and forms now stay above it.
 - **Release builds could not create a key.** Expo Router loads some routes before `_layout.tsx`, so the random source came too late. It now loads in `src/entry.ts`, before the router. frontend.md §1 says to import it first in `app/_layout.tsx`, which only works in development.
 - **Android release builds crashed at launch.** R8 removed a constructor that WorkManager needs. `app.json` has a rule to keep it.
