@@ -129,4 +129,4 @@ They need test wallets in a `.env.local` file, which is never committed. Ask Eva
 
 ## Licence
 
-No licence file has been added yet, so for now all rights are reserved.
+[MIT](LICENSE), © 2026 Thomas Hansen.

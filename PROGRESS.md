@@ -134,9 +134,8 @@ Run on 17 December 2026 with React Native Reusables in, on the **release builds*
 
 1. Run the phone checklist below.
 2. For journey 6, set up an empty LOGOS server and give its Magic login, or run it yourself.
-3. Choose a licence. `package.json` says MIT, which came from the setup, and there is no `LICENSE` file.
-4. Check the bundle id `io.ainiro.logoswallet` before the first store build. Android builds are signed with a debug key, so they can't go to a store.
-5. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
+3. Check the bundle id `io.ainiro.logoswallet` before the first store build. Android builds are signed with a debug key, so they can't go to a store.
+4. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
 
 ## Phone checklist
 
