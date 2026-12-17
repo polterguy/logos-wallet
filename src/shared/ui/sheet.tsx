@@ -14,6 +14,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useKeyboardHeight } from '@/shared/lib/keyboard';
 import { useLayout } from '@/shared/lib/layout';
 import { haptic } from '@/shared/lib/haptics';
 import { Glass } from './glass';
@@ -44,6 +45,7 @@ export function Sheet({ open, onClose, title, children, shake = 0 }: SheetProps)
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const { dual } = useLayout();
+  const keyboard = useKeyboardHeight();
   const x = useSharedValue(0);
 
   // Dismissing a sheet that never opened leaves it unable to open later.
@@ -81,7 +83,10 @@ export function Sheet({ open, onClose, title, children, shake = 0 }: SheetProps)
     >
       <BottomSheetScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 20) }}
+        // The sheet grows by what the keyboard covers, so its fields and button stay in view.
+        contentContainerStyle={{
+          paddingBottom: Math.max(insets.bottom, 20) + (keyboard ? keyboard + 12 : 0),
+        }}
       >
         <Animated.View style={moved}>
           <View className="gap-4 px-5 pt-2">
