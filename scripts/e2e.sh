@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs the Maestro journeys against the live test economies.
 #   scripts/e2e.sh [1|2|3|4|5 ...]                  on an Android emulator with PIN 1234; all five by default
-#   PLATFORM=ios scripts/e2e.sh [1|2|3|4|5 ...]     on the booted iOS simulator
+#   PLATFORM=ios scripts/e2e.sh [1|2|3|4|5 ...]     on the booted iOS simulator; IOS_DEVICE=<udid> picks one of several
 # Needs: maestro on the PATH (or MAESTRO=/path/to/maestro), the app installed, .env.local. Android's journey 5 needs a build made with scripts/debuggable.gradle.
 # Journey 6 (moving an economy) needs an empty LOGOS server and its Magic login: see PROGRESS.md.
 set -uo pipefail
@@ -17,7 +17,7 @@ OUT=$(mktemp -d)
 FACES=
 trap 'rm -rf "$OUT"; [ -n "$FACES" ] && kill "$FACES" 2>/dev/null' EXIT
 if [ "$PLATFORM" = ios ]; then
-  DEVICE=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)
+  DEVICE=${IOS_DEVICE:-$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)}
   [ -n "$DEVICE" ] || { echo "Boot an iOS simulator first"; exit 1; }
   # Starts Maestro's test runner without Xcode's debugger, which hangs here. See the file.
   export PATH="$PWD/scripts/ios-runner:$PATH"

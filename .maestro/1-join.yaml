@@ -38,10 +38,24 @@ name: 1 Join an economy
       - waitForAnimationToEnd
       - tapOn:
           point: '39%,88%'
-      # 'Save', on the Files screen. It is another app's, and Maestro can't see into it.
+      # 'Save', on the Files screen. It is another app's, and Maestro can't see into it. The first time on a phone it
+      # takes long to open, and a tap before that closes the share sheet. So wait until the sheet is covered.
+      - extendedWaitUntil:
+          notVisible: '.*logos-backup-.*'
+          timeout: 60000
       - waitForAnimationToEnd
-      - tapOn:
-          point: '87%,13%'
+      # Again if the button wasn't ready. Once the file is saved, nothing in the app is under this spot.
+      - repeat:
+          times: 3
+          while:
+            notVisible: 'Continue to my wallet'
+          commands:
+            - tapOn:
+                point: '87%,13%'
+            - extendedWaitUntil:
+                visible: 'Continue to my wallet'
+                timeout: 25000
+                optional: true
 - extendedWaitUntil:
     visible: 'Continue to my wallet'
     timeout: 10000

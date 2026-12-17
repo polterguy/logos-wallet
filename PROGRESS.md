@@ -105,7 +105,13 @@ Run on 17 December 2026 with React Native Reusables in, on the **release builds*
 | 5. Catch a rewritten history | Pass | Pass | The phone's memory is changed instead of the server, because a LOGOS server must be a public https host. On Android it needs a build made with `scripts/debuggable.gradle` |
 | 6. Move the economy | **Not run** | **Not run** | Needs an empty LOGOS server and its Magic login. The app's side is tested in `squash.test.ts` |
 
-**How Maestro runs on iOS here.** Maestro starts its test runner through Xcode, and Xcode's debugger never attached to it, so the runner hung. This Mac has macOS 27.2 and Xcode 26.4; a newer Xcode may fix it. `scripts/ios-runner/xcodebuild` starts the same runner with `simctl` instead, and `scripts/e2e.sh` uses it by itself. In journey 1, "Save to Files" and "Save" belong to iOS and are tapped by position, for an iPhone 17 Pro.
+**How Maestro runs on iOS here.** Maestro starts its test runner through Xcode, and Xcode's debugger never attached to it, so the runner hung. That was with macOS 27.2 and Xcode 26.4; Xcode 27.3 has not been tried without the stand-in. `scripts/ios-runner/xcodebuild` starts the same runner with `simctl` instead, and `scripts/e2e.sh` uses it by itself. In journey 1, "Save to Files" and "Save" belong to iOS and are tapped by position, for an iPhone 17 Pro.
+
+**iOS 27.3 with Xcode 27.3.** Also on 17 December 2026: a clean release build, then journeys 1–5 twice on an iPhone 17 Pro simulator, erased before each run. All passed. Earlier that day journey 1 failed twice, because Files is slow to open and save the first time on a phone; the journey now waits for it. Journey 2 failed once, right after importing the key. The cause wasn't found, and it passed in the three runs after that. The table's iOS column is from iOS 26.4. Xcode 27 shows simulators in Device Hub (`open -a DeviceHub`) instead of the Simulator app.
+
+## Known bug, not fixed
+
+- **On iOS the backup screen can spin forever.** It happens when someone taps "Save to Files" and closes the share sheet before Files opens. React Native's `Share` never answers when an option was chosen and then not finished. "Later" and the back arrow are still on the screen. Cancelling inside Files and then closing the sheet works. `expo-sharing` always answers, but doesn't say whether the file was saved, so using it could mark a backup as saved when it wasn't. Everything that uses `src/shared/lib/share.ts` has the same gap.
 
 ## Bugs found by testing, and fixed
 
