@@ -8,15 +8,15 @@ import { shortKey } from '@/shared/lib/format';
 import { dateTime, now } from '@/shared/lib/time';
 import { useMyWallet, useVerifiedState } from '@/shared/sync';
 import {
-  Avatar,
-  Button,
+  NameAvatar,
+  ActionButton,
   Card,
-  Chip,
+  StatusBadge,
   EmptyState,
-  Icon,
+  AppIcon,
   ListCard,
   Notice,
-  ProgressBar,
+  Progress,
   Row,
   Screen,
   SkeletonRows,
@@ -72,7 +72,7 @@ export function ProposalDetailScreen({
   const reason = reasonText(p.reason);
   const people = [...new Set([...state.elders, ...votes.yes, ...votes.no])];
   const back = (
-    <Button variant="secondary" label="Back to proposals" onPress={() => router.dismissTo('/govern')} />
+    <ActionButton variant="secondary" label="Back to proposals" onPress={() => router.dismissTo('/govern')} />
   );
   return (
     <Screen
@@ -89,8 +89,8 @@ export function ProposalDetailScreen({
       onRefresh={() => q.refetch()}
     >
       <View className="flex-row flex-wrap gap-2">
-        <Chip label={look.label} icon={look.icon} tone={look.tone} />
-        <Chip label={status.label} icon={status.icon} tone={status.tone} />
+        <StatusBadge label={look.label} icon={look.icon} tone={look.tone} />
+        <StatusBadge label={status.label} icon={status.icon} tone={status.tone} />
       </View>
       <Text variant="title" accessibilityRole="header">
         {titleOf(p, economy, names.of)}
@@ -120,15 +120,15 @@ export function ProposalDetailScreen({
           const v = voteOf(k);
           return (
             <View key={k} className="min-h-row flex-row items-center gap-3 border-t border-line pt-2">
-              <Avatar name={names.of(k)} id={k} size="small" />
+              <NameAvatar name={names.of(k)} id={k} size="sm" />
               <View className="shrink grow">
-                <Text variant="row">{names.of(k)}</Text>
+                <Text variant="strong">{names.of(k)}</Text>
                 <Text variant="sub">
                   {v ? `Voted ${v} · signature checked` : open ? 'Not voted yet' : 'Didn’t vote'}
                 </Text>
               </View>
               {v ? (
-                <Icon
+                <AppIcon
                   name={v === 'yes' ? 'check' : 'x'}
                   size={18}
                   color={v === 'yes' ? 'accent' : 'danger'}
@@ -142,7 +142,7 @@ export function ProposalDetailScreen({
         <Card>
           <View className="flex-row items-center justify-between">
             <Text variant="label">Supply impact</Text>
-            <Chip tone="warn" label={`+${impact.raise}`} />
+            <StatusBadge tone="warn" label={`+${impact.raise}`} />
           </View>
           {(
             [
@@ -155,9 +155,9 @@ export function ProposalDetailScreen({
                 <Text variant="small">{label}</Text>
                 <Text variant="mono">{formatAmount(v, economy.precision)}</Text>
               </View>
-              <ProgressBar
-                value={Number((v * 1000n) / impact.after) / 1000}
-                label={`${label}: ${formatAmount(v, economy.precision)}`}
+              <Progress
+                value={(Number((v * 1000n) / impact.after) / 1000) * 100}
+                accessibilityLabel={`${label}: ${formatAmount(v, economy.precision)}`}
               />
             </View>
           ))}

@@ -4,7 +4,7 @@ import { getEconomy, getEntryByOperation } from '@/shared/db/economies';
 import { useNames } from '@/shared/db/hooks';
 import { money } from '@/shared/lib/format';
 import { useMyWallet } from '@/shared/sync';
-import { Button, ListCard, Row, StatusScreen } from '@/shared/ui';
+import { ActionButton, ListCard, Row, StatusScreen } from '@/shared/ui';
 
 export type SentParams = {
   economy: string;
@@ -34,8 +34,8 @@ export function SentScreen(p: SentParams) {
         message={`to ${names.of(f.recipient)} · in the ledger as entry #${entry.sequence}`}
         footer={
           <>
-            <Button label="Done" onPress={home} />
-            <Button
+            <ActionButton label="Done" onPress={home} />
+            <ActionButton
               label="View receipt"
               variant="secondary"
               onPress={() => router.replace(`/wallet/transfer/${entry.operation}?economy=${economy.id}`)}
@@ -65,7 +65,7 @@ export function SentScreen(p: SentParams) {
       footer={
         <>
           {certain ? (
-            <Button
+            <ActionButton
               icon={again ? 'refresh' : undefined}
               label={again ? 'Sign again with the next number' : 'Try again'}
               onPress={() =>
@@ -75,9 +75,9 @@ export function SentScreen(p: SentParams) {
               }
             />
           ) : (
-            <Button label="Check History" onPress={() => router.replace('/wallet/history')} />
+            <ActionButton label="Check History" onPress={() => router.replace('/wallet/history')} />
           )}
-          <Button label="Back to Home" variant="secondary" onPress={home} />
+          <ActionButton label="Back to Home" variant="secondary" onPress={home} />
         </>
       }
     >

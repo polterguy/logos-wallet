@@ -1,10 +1,11 @@
 import { View } from 'react-native';
 import { plural } from '@/shared/lib/format';
 import type { SyncProgress, SyncStage } from '@/shared/sync';
-import { Card } from './card';
-import { Icon, type IconName } from './icon';
-import { ProgressBar, Ring } from './progress';
-import { Text } from './text';
+import { Card } from '@/shared/ui/card';
+import { AppIcon, type IconName } from './app-icon';
+import { Progress } from '@/shared/ui/progress';
+import { Ring } from './ring';
+import { Text } from '@/shared/ui/text';
 
 const ORDER: SyncStage[] = ['download', 'signatures', 'replay', 'compare', 'done'];
 
@@ -60,7 +61,7 @@ export function SyncSteps({
     <View className="gap-4">
       <View className="items-center gap-3 py-3" accessibilityLiveRegion="polite">
         <Ring value={value} size={96} color="up" label={`${Math.round(value * 100)}% checked`}>
-          <Icon name="shield" size={34} color="up" />
+          <AppIcon name="shield" size={34} color="up" />
         </Ring>
         <Text variant="title" align="center">
           {title ?? (progress.stage === 'done' ? 'Everything checks out' : 'Checking the ledger')}
@@ -71,20 +72,20 @@ export function SyncSteps({
           </Text>
         ) : null}
       </View>
-      <ProgressBar value={value} label="Verification" />
+      <Progress value={value * 100} accessibilityLabel="Verification" />
       <Card className="gap-3.5">
         {steps.map((s) => {
           const done = ORDER.indexOf(s.stage) < at;
           return (
             <View key={s.title} className="flex-row items-center gap-3">
               <View className="size-8 items-center justify-center rounded-full bg-accent-soft">
-                <Icon name={s.icon} size={16} color="accent" />
+                <AppIcon name={s.icon} size={16} color="accent" />
               </View>
               <View className="shrink grow">
                 <Text variant="strong">{s.title}</Text>
                 <Text variant="small">{s.detail}</Text>
               </View>
-              {done ? <Icon name="check" size={18} color="up" /> : null}
+              {done ? <AppIcon name="check" size={18} color="up" /> : null}
             </View>
           );
         })}

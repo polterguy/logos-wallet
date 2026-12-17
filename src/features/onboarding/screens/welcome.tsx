@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Button, ListCard, Row, Screen, Text } from '@/shared/ui';
-import { Logo } from '@/shared/ui/logo';
+import { ActionButton, ListCard, Row, Screen, Text } from '@/shared/ui';
+import { Logo } from '@/shared/ui/blocks/logo';
 
 export function WelcomeScreen() {
   return (
@@ -9,8 +9,12 @@ export function WelcomeScreen() {
       testID="welcome"
       footer={
         <>
-          <Button label="Create a new wallet" onPress={() => router.push('/create-key')} />
-          <Button label="Restore from a backup" variant="secondary" onPress={() => router.push('/restore')} />
+          <ActionButton label="Create a new wallet" onPress={() => router.push('/create-key')} />
+          <ActionButton
+            label="Restore from a backup"
+            variant="secondary"
+            onPress={() => router.push('/restore')}
+          />
         </>
       }
     >

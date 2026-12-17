@@ -11,10 +11,10 @@ import { ago } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { syncAll, useFollow, type PairSummary } from '@/shared/sync';
 import {
-  Avatar,
-  Button,
+  NameAvatar,
+  ActionButton,
   Card,
-  ChangeChip,
+  ChangeBadge,
   ChipPicker,
   ConnectionBanner,
   EmptyState,
@@ -28,8 +28,8 @@ import {
   SectionTitle,
   Text,
 } from '@/shared/ui';
-import { MASK, TotalBalance, useHidden } from '@/shared/ui/balance';
-import { directionOf, LineChart, Sparkline } from '@/shared/ui/charts';
+import { MASK, TotalBalance, useHidden } from '@/shared/ui/blocks/balance';
+import { directionOf, LineChart, Sparkline } from '@/shared/ui/blocks/charts';
 import { HistoryRow } from '../components/history-row';
 import { HomeSkeleton } from '../components/home-skeleton';
 import { ProfileButton } from '../components/profile-button';
@@ -76,7 +76,9 @@ export function HomeScreen({ switcher }: { switcher?: ReactNode }) {
       <EmptyState
         icon="wallet"
         title="Join your first economy"
-        action={<Button label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />}
+        action={
+          <ActionButton label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />
+        }
       >
         Scan the QR code of a community that uses LOGOS, or enter its id. Your phone checks its whole ledger
         before you join.
@@ -87,7 +89,7 @@ export function HomeScreen({ switcher }: { switcher?: ReactNode }) {
       <EmptyState
         icon="user"
         title="You aren’t registered anywhere yet"
-        action={<Button label="See your economies" onPress={() => router.push('/economies')} />}
+        action={<ActionButton label="See your economies" onPress={() => router.push('/economies')} />}
       >
         Register your wallet in an economy and people there can pay you.
       </EmptyState>
@@ -117,7 +119,7 @@ export function HomeScreen({ switcher }: { switcher?: ReactNode }) {
         </Card>
         <ChipPicker even options={RANGES} value={range} onChange={setRange} label="Chart range" />
         <View className="flex-row flex-wrap gap-2.5">
-          <Button
+          <ActionButton
             grow
             icon="send"
             label="Send"
@@ -125,14 +127,14 @@ export function HomeScreen({ switcher }: { switcher?: ReactNode }) {
               router.push('/wallet/send'),
             )}
           />
-          <Button
+          <ActionButton
             grow
             icon="recv"
             label="Receive"
             variant="secondary"
             onPress={() => router.push('/wallet/receive')}
           />
-          <Button
+          <ActionButton
             grow
             icon="swap"
             label="Trade"
@@ -244,7 +246,7 @@ function Change({
   return (
     <View className="flex-row flex-wrap items-center gap-3">
       {change === 0n ? null : (
-        <ChangeChip
+        <ChangeBadge
           value={change < 0n ? -1 : 1}
           text={`${signed(change, precision)}${ratio === undefined ? '' : ` (${Math.abs(ratio * 100).toFixed(1)}%)`}`}
         />
@@ -282,7 +284,7 @@ function HoldingRow({
   return (
     <Row
       testID={`holding-${h.economy.symbol}`}
-      left={<Avatar name={h.economy.name} id={h.economy.id} />}
+      left={<NameAvatar name={h.economy.name} id={h.economy.id} />}
       title={h.economy.name}
       subtitle={`${hidden ? `${MASK} ${h.economy.symbol}` : money(h.balance, h.economy)}${h.elder ? ' · elder' : ''}`}
       onPress={() => router.push(`/economies/${h.economy.id}`)}
@@ -291,7 +293,7 @@ function HoldingRow({
           {points.length > 2 ? <Sparkline points={points} /> : null}
           <View className="items-end gap-0.5">
             <Text variant="mono-lg">{hidden ? MASK : value}</Text>
-            {change === undefined ? null : <ChangeChip plain value={change} text={signedPercent(change)} />}
+            {change === undefined ? null : <ChangeBadge plain value={change} text={signedPercent(change)} />}
           </View>
         </View>
       }

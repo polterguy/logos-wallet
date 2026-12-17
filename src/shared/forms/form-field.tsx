@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { useController, useFormContext, type FieldValues } from 'react-hook-form';
 import { View } from 'react-native';
 import { cn } from '@/shared/lib/cn';
-import { Icon } from '@/shared/ui/icon';
+import { AppIcon } from '@/shared/ui/blocks/app-icon';
 import { Glass } from '@/shared/ui/glass';
+import { Label } from '@/shared/ui/label';
 import { Text } from '@/shared/ui/text';
 
 export type FieldProps = {
@@ -52,21 +53,17 @@ export function FormField({
   const line = error ?? warning ?? helper;
   return (
     <View className="gap-1.5">
-      <Text variant="label">
+      <Label>
         {label}
-        {required ? (
-          <Text variant="label" tone="ink3">
-            {' *'}
-          </Text>
-        ) : null}
-      </Text>
+        {required ? <Text className="text-muted-foreground"> *</Text> : null}
+      </Label>
       {hint ? <Text variant="small">{hint}</Text> : null}
       {children}
       {line || counter ? (
         <View className="flex-row gap-1.5" accessibilityLiveRegion="polite">
           {error || warning ? (
             <View className="pt-0.5">
-              <Icon name="alert" size={14} color={error ? 'danger' : 'warn'} />
+              <AppIcon name="alert" size={14} color={error ? 'danger' : 'warn'} />
             </View>
           ) : null}
           <Text variant="small" tone={tone} className="shrink grow">

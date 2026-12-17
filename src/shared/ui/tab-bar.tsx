@@ -6,10 +6,10 @@ import { cn } from '@/shared/lib/cn';
 import { useLayout } from '@/shared/lib/layout';
 import { useLessMotion } from '@/shared/lib/motion';
 import { useChrome } from '@/shared/stores/chrome';
-import { Glass } from './glass';
-import { Icon, type IconName } from './icon';
-import { Pressable } from './pressable';
-import { Text } from './text';
+import { Glass } from '@/shared/ui/glass';
+import { AppIcon, type IconName } from '@/shared/ui/blocks/app-icon';
+import { Pressable } from '@/shared/ui/pressable';
+import { Text } from '@/shared/ui/text';
 
 export type TabItem = { key: string; label: string; icon: IconName };
 type Props = { items: TabItem[]; active: number; onSelect: (index: number) => void };
@@ -54,7 +54,7 @@ export function TabBar({ items, active, onSelect }: Props) {
       >
         {peek ? (
           <View className="items-center gap-3 rounded-card bg-card p-8">
-            <Icon name={peek.icon} size={56} color="accent" />
+            <AppIcon name={peek.icon} size={56} color="accent" />
             <Text variant="title">{peek.label}</Text>
           </View>
         ) : null}
@@ -138,7 +138,7 @@ function Tab({
     >
       <View className={cn('items-center justify-center gap-1', rail ? 'h-16' : 'h-13')}>
         <Animated.View style={raised}>
-          <Icon name={item.icon} size={22} color={on ? 'accent' : 'ink3'} strokeWidth={on ? 2.25 : 1.75} />
+          <AppIcon name={item.icon} size={22} color={on ? 'accent' : 'ink3'} strokeWidth={on ? 2.25 : 1.75} />
         </Animated.View>
         <Text variant="tab" tone={on ? 'accent' : 'ink3'} maxFontSizeMultiplier={1} numberOfLines={1}>
           {item.label}

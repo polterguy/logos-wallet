@@ -11,10 +11,10 @@ import { dateTime } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { walletHistory } from '@/shared/sync';
 import {
-  Avatar,
+  NameAvatar,
   BigAmount,
-  Button,
-  Chip,
+  ActionButton,
+  StatusBadge,
   EmptyState,
   IconButton,
   ListCard,
@@ -58,13 +58,13 @@ export function TransferDetailScreen({ economyId, operation }: { economyId: stri
   return (
     <Screen title="Transfer" back tabBar={false}>
       <View className="items-center gap-2 py-3">
-        <Avatar size="large" name={who} id={other} icon={transfer ? undefined : 'mint'} />
+        <NameAvatar size="lg" name={who} id={other} icon={transfer ? undefined : 'mint'} />
         <BigAmount value={signed(item.change, economy.precision)} symbol={economy.symbol} />
         <Text variant="sub" align="center">
           {[direction, item.time ? dateTime(item.time) : ''].filter(Boolean).join(' · ')}
         </Text>
         <View className="items-center">
-          <Chip icon="shield" label="In the ledger and verified" />
+          <StatusBadge icon="shield" label="In the ledger and verified" />
         </View>
       </View>
       <ListCard>
@@ -103,13 +103,18 @@ export function TransferDetailScreen({ economyId, operation }: { economyId: stri
       </ListCard>
       {other && transfer ? (
         saved ? (
-          <Button
+          <ActionButton
             label="Open contacts"
             variant="secondary"
             onPress={() => router.push('/settings/contacts')}
           />
         ) : names.has(other) ? null : (
-          <Button label="Save as a contact" icon="user" variant="secondary" onPress={() => setNaming(true)} />
+          <ActionButton
+            label="Save as a contact"
+            icon="user"
+            variant="secondary"
+            onPress={() => setNaming(true)}
+          />
         )
       ) : null}
       <Sheet open={naming} onClose={() => setNaming(false)} title="Save as a contact">
@@ -124,7 +129,7 @@ export function TransferDetailScreen({ economyId, operation }: { economyId: stri
             testID="contact-name"
           />
         </Control>
-        <Button
+        <ActionButton
           label="Save contact"
           onPress={() => {
             if (!name.trim() || !other) return toast('Add a name', 'err');

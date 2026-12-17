@@ -5,8 +5,8 @@ import { useNames, useTrades } from '@/shared/db/hooks';
 import { signed } from '@/shared/lib/format';
 import { ago, clock, day, isoDay, now } from '@/shared/lib/time';
 import type { HistoryItem } from '@/shared/sync';
-import { Avatar, Row, Text } from '@/shared/ui';
-import { MASK, useHidden } from '@/shared/ui/balance';
+import { NameAvatar, Row, Text } from '@/shared/ui';
+import { MASK, useHidden } from '@/shared/ui/blocks/balance';
 
 /** One movement, in plain words. `recent` is the short form on Home, with the currency. */
 export function HistoryRow({
@@ -67,9 +67,9 @@ export function HistoryRow({
     <Row
       left={
         look.icon ? (
-          <Avatar icon={look.icon} tone={item.kind === 'trade' ? 'warn' : 'accent'} />
+          <NameAvatar icon={look.icon} tone={item.kind === 'trade' ? 'warn' : 'accent'} />
         ) : (
-          <Avatar name={other} id={item.other} />
+          <NameAvatar name={other} id={item.other} />
         )
       }
       title={look.title}

@@ -4,7 +4,7 @@ import type { EconomyRow } from '@/shared/db/economies';
 import { useNames } from '@/shared/db/hooks';
 import { duration, now, serverTime, shortDay } from '@/shared/lib/time';
 import { useVerifiedState } from '@/shared/sync';
-import { Button, Card, Chip, Icon, Pressable, Skeleton, Text, VoteBar } from '@/shared/ui';
+import { ActionButton, Card, StatusBadge, AppIcon, Pressable, Skeleton, Text, VoteBar } from '@/shared/ui';
 import {
   LABELS,
   reasonText,
@@ -67,7 +67,7 @@ export function ProposalCard({
       >
         <View className="gap-2.5">
           <View className="flex-row flex-wrap items-center justify-between gap-2">
-            <Chip label={look.label} icon={look.icon} tone={look.tone} />
+            <StatusBadge label={look.label} icon={look.icon} tone={look.tone} />
             <Text variant="small">{when}</Text>
           </View>
           <Text variant="heading" className="text-button">
@@ -87,7 +87,7 @@ export function ProposalCard({
       {mine ? (
         <>
           <View className="flex-row items-center gap-2">
-            <Icon
+            <AppIcon
               name={mine === 'yes' ? 'check' : 'x'}
               size={16}
               color={mine === 'yes' ? 'accent' : 'danger'}
@@ -95,7 +95,7 @@ export function ProposalCard({
             <Text variant="sub" tone={mine === 'yes' ? 'accent' : 'danger'}>{`You voted ${mine}`}</Text>
           </View>
           {open ? (
-            <Button size="small" variant="secondary" label="Details" onPress={() => onOpen(p.id)} />
+            <ActionButton size="sm" variant="secondary" label="Details" onPress={() => onOpen(p.id)} />
           ) : null}
         </>
       ) : open && elder && votes ? (

@@ -12,7 +12,17 @@ import { payLink } from '@/shared/lib/links';
 import { usePreferences } from '@/shared/stores/preferences';
 import { useToast } from '@/shared/stores/toast';
 import { useMyWallet } from '@/shared/sync';
-import { Button, Card, EmptyState, IconButton, LinkButton, Notice, Qr, Screen, Text } from '@/shared/ui';
+import {
+  ActionButton,
+  Card,
+  EmptyState,
+  IconButton,
+  LinkButton,
+  Notice,
+  Qr,
+  Screen,
+  Text,
+} from '@/shared/ui';
 import { requestSchema } from '../schemas/wallet';
 
 export function ReceiveScreen({ switcher }: { switcher?: ReactNode }) {
@@ -33,7 +43,7 @@ export function ReceiveScreen({ switcher }: { switcher?: ReactNode }) {
         <EmptyState
           icon="qr"
           title="Join an economy first"
-          action={<Button label="Add an economy" onPress={() => router.push('/economies/add')} />}
+          action={<ActionButton label="Add an economy" onPress={() => router.push('/economies/add')} />}
         />
       </Screen>
     );

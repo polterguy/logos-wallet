@@ -7,7 +7,7 @@ jest.mock('expo-sqlite', () => require('./src/test/mocks/sqlite'));
 jest.mock('react-native-keychain', () => require('./src/test/mocks/keychain'));
 jest.mock('expo-file-system', () => require('./src/test/mocks/file-system'));
 jest.mock('@minalranjit/react-native-liquidglass', () => require('./src/test/mocks/glass'));
-jest.mock('@/shared/ui/charts', () => require('./src/test/mocks/charts'));
+jest.mock('@/shared/ui/blocks/charts', () => require('./src/test/mocks/charts'));
 jest.mock('@react-native-community/netinfo', () => ({
   __esModule: true,
   default: { addEventListener: jest.fn(() => jest.fn()) },

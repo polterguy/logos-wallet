@@ -3,7 +3,7 @@ import { formatAmount } from '@/core';
 import { getEconomy } from '@/shared/db/economies';
 import { hostOf } from '@/shared/lib/format';
 import type { DealLink } from '@/shared/lib/deal';
-import { Glass, Icon, Text } from '@/shared/ui';
+import { Glass, AppIcon, Text } from '@/shared/ui';
 import { sides, type Role } from '../lib/check';
 
 export const amountOf = (economy: string, units: string) => {
@@ -44,7 +44,7 @@ export function DealSummary({ deal, role }: { deal: DealLink; role: Role }) {
     <Glass className="flex-row items-center gap-2 p-4">
       {side('You give', s.mine.economy, s.mine.home, s.mine.amount)}
       <View className="size-9 items-center justify-center rounded-full bg-muted">
-        <Icon name="swap" size={17} />
+        <AppIcon name="swap" size={17} />
       </View>
       {side('You get', s.theirs.economy, s.theirs.home, s.theirs.amount, true)}
     </Glass>

@@ -3,10 +3,10 @@ import { useRef } from 'react';
 import { Linking, Modal, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, IconButton } from './button';
+import { ActionButton, IconButton } from './action-button';
 import { EmptyState } from './feedback';
-import { Text } from './text';
-import { palettes } from './theme';
+import { Text } from '@/shared/ui/text';
+import { palettes } from '@/shared/ui/theme';
 
 /** Always dark on light, whatever the theme: many scanners can't read the reverse. */
 export function Qr({ value, size = 220, label }: Readonly<{ value: string; size?: number; label: string }>) {
@@ -60,7 +60,7 @@ export function QrScanner({
               icon="scan"
               title="Let the app use the camera"
               action={
-                <Button
+                <ActionButton
                   label={permission?.canAskAgain === false ? 'Open settings' : 'Allow the camera'}
                   onPress={() => void (permission?.canAskAgain === false ? Linking.openSettings() : ask())}
                 />

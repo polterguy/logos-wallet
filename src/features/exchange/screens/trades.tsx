@@ -8,9 +8,9 @@ import { parseLink } from '@/shared/lib/links';
 import { clock, duration, now, shortDay } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import {
-  Avatar,
-  Button,
-  Chip,
+  NameAvatar,
+  ActionButton,
+  StatusBadge,
   EmptyState,
   IconButton,
   ListCard,
@@ -62,8 +62,14 @@ export function TradesScreen({ onOpen }: { onOpen?: (hashlock: string) => void }
       right={<IconButton icon="plus" label="New deal" onPress={() => router.push('/exchange/deal/new')} />}
     >
       <View className="flex-row flex-wrap gap-2.5">
-        <Button grow icon="plus" label="New deal" onPress={() => router.push('/exchange/deal/new')} />
-        <Button grow icon="scan" label="Open a deal" variant="secondary" onPress={() => setAsking(true)} />
+        <ActionButton grow icon="plus" label="New deal" onPress={() => router.push('/exchange/deal/new')} />
+        <ActionButton
+          grow
+          icon="scan"
+          label="Open a deal"
+          variant="secondary"
+          onPress={() => setAsking(true)}
+        />
       </View>
       {open.length ? (
         <>
@@ -85,8 +91,8 @@ export function TradesScreen({ onOpen }: { onOpen?: (hashlock: string) => void }
       )}
       <Sheet open={asking} onClose={() => setAsking(false)} title="Open a deal">
         <Text variant="sub">Scan the code they show you, or copy the link they sent and paste it here.</Text>
-        <Button icon="scan" label="Scan the code" onPress={() => setScanning(true)} />
-        <Button
+        <ActionButton icon="scan" label="Scan the code" onPress={() => setScanning(true)} />
+        <ActionButton
           icon="copy"
           label="Paste the link"
           variant="secondary"
@@ -106,19 +112,19 @@ function TradeLine({ trade: t, onPress }: { trade: TradeRow; onPress: () => void
   const look = {
     preparing: {
       detail: 'checking whether your lock landed',
-      chip: <Chip tone="info" label="Checking" />,
+      chip: <StatusBadge tone="info" label="Checking" />,
       icon: 'clock',
       tone: 'info',
     },
     waiting: {
       detail: `${t.role === 'maker' ? 'waiting for their lock' : 'waiting for them to claim'} · ${left > 0 ? `${duration(left)} left` : 'getting your half back'}`,
-      chip: <Chip tone="info" label={t.role === 'maker' ? 'Step 3' : 'Step 4'} />,
+      chip: <StatusBadge tone="info" label={t.role === 'maker' ? 'Step 3' : 'Step 4'} />,
       icon: 'swap',
       tone: 'info',
     },
     claimable: {
       detail: `claim before ${clock(Number(t.role === 'maker' ? d.taker_expires_max : d.maker_expires))}`,
-      chip: <Chip tone="warn" label="Claim now" />,
+      chip: <StatusBadge tone="warn" label="Claim now" />,
       icon: 'swap',
       tone: 'warn',
     },
@@ -126,7 +132,7 @@ function TradeLine({ trade: t, onPress }: { trade: TradeRow; onPress: () => void
     refunded: { detail: `${shortDay(t.updated)} · refunded`, chip: undefined, icon: 'refresh', tone: 'info' },
     one_sided: {
       detail: `${shortDay(t.updated)} · one side only`,
-      chip: <Chip tone="danger" label="Evidence kept" />,
+      chip: <StatusBadge tone="danger" label="Evidence kept" />,
       icon: 'alert',
       tone: 'danger',
     },
@@ -136,7 +142,7 @@ function TradeLine({ trade: t, onPress }: { trade: TradeRow; onPress: () => void
   return (
     <Row
       testID={`trade-${t.status}`}
-      left={<Avatar icon={l.icon} tone={l.tone} />}
+      left={<NameAvatar icon={l.icon} tone={l.tone} />}
       title={`${moneyOf(s.mine.economy, s.mine.amount)} → ${moneyOf(s.theirs.economy, s.theirs.amount)}`}
       subtitle={`With ${names.of(s.other)} · ${l.detail}`}
       right={l.chip}

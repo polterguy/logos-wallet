@@ -30,7 +30,7 @@ One Expo app, written in TypeScript (strict). It is not a monorepo.
 | Framework | Expo SDK 58 or later (the latest at project start; `expo-hinge` needs 58), in a **development build**. The app has native modules, so it does not run in Expo Go. The New Architecture is on, which react-native-liquidglass requires |
 | Routing | Expo Router, file-based routes in `src/app/` |
 | Styling | NativeWind **4.2.x** with Tailwind CSS **3.4.x**, with the tokens from `design.md` only. design.md §1.3 and React Native Reusables are both written for this pair. Don't use NativeWind 5 or Tailwind 4: v5 is still a release candidate and uses a different setup |
-| Components | Our own, in `src/shared/ui`, in the style of React Native Reusables: `cva` variants, `cn()` and the same CSS variables. None are copied from that library |
+| Components | React Native Reusables (shadcn for React Native), kept in `src/shared/ui` |
 | Glass | `@minalranjit/react-native-liquidglass`, with `react-native-nitro-modules`. Pin the exact version and wrap it (§11.1) |
 | Server data | TanStack Query |
 | App-wide client state | Zustand |
@@ -87,7 +87,7 @@ logos-wallet/
     test/                       its tests
     index.ts                    what route files may import; the only file at the feature's root
   src/shared/
-    ui/                         our components: glass.tsx, text, button, card, sheet, toast, charts
+    ui/                         React Native Reusables components, glass.tsx, toast, sheet
     forms/                      FormField and the composites (§2.3)
     api/                        axios client factory, error mapping, typed LOGOS endpoints
     db/                         SQLite schema and migrations (§6)
@@ -136,7 +136,7 @@ There are three places for state, as in Miso.
 
 ### 2.3 Form components
 
-These are the same `FormField` base and composites as in Miso, rebuilt on `src/shared/ui`, with the same anatomy:
+These are the same `FormField` base and composites as in Miso, rebuilt on React Native Reusables, with the same anatomy:
 - A label, with `*` when the field is required.
 - A hint.
 - The control.

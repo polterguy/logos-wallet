@@ -3,7 +3,16 @@ import { useMemo } from 'react';
 import { useCurrentEconomy, useEntries, useNames } from '@/shared/db/hooks';
 import { plural } from '@/shared/lib/format';
 import { useMyWallet, useVerifiedState } from '@/shared/sync';
-import { Avatar, Button, Chip, EmptyState, ListCard, Notice, Row, Screen } from '@/shared/ui';
+import {
+  NameAvatar,
+  ActionButton,
+  StatusBadge,
+  EmptyState,
+  ListCard,
+  Notice,
+  Row,
+  Screen,
+} from '@/shared/ui';
 import { useDelegates } from '../queries/governance';
 
 export function EldersScreen({ embedded }: { embedded?: boolean }) {
@@ -48,7 +57,7 @@ export function EldersScreen({ embedded }: { embedded?: boolean }) {
         {elders.map((e) => (
           <Row
             key={e.key}
-            left={<Avatar name={names.of(e.key)} id={e.key} />}
+            left={<NameAvatar name={names.of(e.key)} id={e.key} />}
             title={names.of(e.key)}
             subtitle={[
               state.genesis.founder === e.key ? 'Founder' : '',
@@ -56,12 +65,12 @@ export function EldersScreen({ embedded }: { embedded?: boolean }) {
             ]
               .filter(Boolean)
               .join(' · ')}
-            right={delegates?.has(e.key) ? <Chip icon="key" label="Delegate set" /> : undefined}
+            right={delegates?.has(e.key) ? <StatusBadge icon="key" label="Delegate set" /> : undefined}
           />
         ))}
       </ListCard>
       {mine.registered ? (
-        <Button
+        <ActionButton
           label="Propose a new elder"
           icon="plus"
           variant="secondary"

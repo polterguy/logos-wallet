@@ -4,15 +4,15 @@ import { View } from 'react-native';
 import { errorText } from '@/shared/api/errors';
 import { biometricName, SigningCancelledError } from '@/shared/keys';
 import { useToast } from '@/shared/stores/toast';
-import { Button } from './button';
-import { ListCard, Row, type RowProps } from './card';
-import { Notice } from './chip';
-import { Glass } from './glass';
-import { Icon } from './icon';
-import { Pressable } from './pressable';
-import { Sheet } from './sheet';
+import { ActionButton } from './action-button';
+import { ListCard, Row, type RowProps } from './rows';
+import { Notice } from './notice';
+import { Glass } from '@/shared/ui/glass';
+import { AppIcon } from './app-icon';
+import { Pressable } from '@/shared/ui/pressable';
+import { Sheet } from '@/shared/ui/sheet';
 import { BigAmount } from './status-screen';
-import { Text } from './text';
+import { Text } from '@/shared/ui/text';
 
 export function useConfirmLabel(action = 'Confirm') {
   const name =
@@ -66,7 +66,7 @@ export function ReviewBody({ intro, amount, after, rows, note, payload }: Review
             onPress={() => setOpen(!open)}
           >
             <View className="min-h-touch flex-row items-center gap-2 px-3.5">
-              <Icon name={open ? 'down' : 'chev'} size={16} />
+              <AppIcon name={open ? 'down' : 'chev'} size={16} />
               <Text variant="label" className="font-sans-semibold text-ink">
                 Payload to be signed
               </Text>
@@ -125,14 +125,14 @@ export function SignSheet({
     <Sheet open={open} onClose={onClose} title={title} shake={shake}>
       <ReviewBody {...review} />
       <View className="gap-2.5">
-        <Button
+        <ActionButton
           icon="finger"
           label={label}
           loading={busy}
           onPress={() => void confirm()}
           testID="confirm-sign"
         />
-        <Button label="Cancel" variant="secondary" disabled={busy} onPress={onClose} />
+        <ActionButton label="Cancel" variant="secondary" disabled={busy} onPress={onClose} />
       </View>
     </Sheet>
   );

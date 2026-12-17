@@ -6,16 +6,16 @@ import { useContacts } from '@/shared/db/hooks';
 import { fingerprint, shortKey } from '@/shared/lib/format';
 import { parseLink } from '@/shared/lib/links';
 import { useToast } from '@/shared/stores/toast';
-import { Button } from '@/shared/ui/button';
-import { ListCard, Row } from '@/shared/ui/card';
-import { Avatar } from '@/shared/ui/chip';
-import { Icon } from '@/shared/ui/icon';
+import { ActionButton } from '@/shared/ui/blocks/action-button';
+import { ListCard, Row } from '@/shared/ui/blocks/rows';
+import { NameAvatar } from '@/shared/ui/blocks/badges';
+import { AppIcon } from '@/shared/ui/blocks/app-icon';
 import { Pressable } from '@/shared/ui/pressable';
-import { QrScanner } from '@/shared/ui/qr';
+import { QrScanner } from '@/shared/ui/blocks/qr';
 import { Sheet } from '@/shared/ui/sheet';
 import { Text } from '@/shared/ui/text';
 import { Control, FormField, useField, type FieldProps } from './form-field';
-import { Input } from './inputs';
+import { Input } from '@/shared/ui/input';
 
 /** A public key: paste it, scan it or pick a contact. Keys this form must refuse (your own) go in `exclude`. */
 export function FormKey({ name, exclude, ...field }: FieldProps & { exclude?: string }) {
@@ -50,9 +50,9 @@ export function FormKey({ name, exclude, ...field }: FieldProps & { exclude?: st
             scaleTo={0.99}
           >
             <View className="flex-row items-center gap-3 py-2">
-              <Avatar name={known?.name ?? 'K'} id={value} size="small" />
+              <NameAvatar name={known?.name ?? 'K'} id={value} size="sm" />
               <View className="shrink">
-                <Text variant="row">{known?.name ?? shortKey(value)}</Text>
+                <Text variant="strong">{known?.name ?? shortKey(value)}</Text>
                 <Text variant="mono-sm">
                   {known ? `${shortKey(value)} · ${fingerprint(value)}` : fingerprint(value)}
                 </Text>
@@ -73,22 +73,22 @@ export function FormKey({ name, exclude, ...field }: FieldProps & { exclude?: st
         )}
         <Pressable accessibilityLabel="Scan a QR code" hitSlop={8} onPress={() => setScanning(true)}>
           <View className="size-8 items-center justify-center">
-            <Icon name="scan" />
+            <AppIcon name="scan" />
           </View>
         </Pressable>
       </Control>
       {valid ? null : (
-        <View className="flex-row gap-2">
-          <Button
-            size="small"
+        <View className="flex-row flex-wrap gap-2">
+          <ActionButton
+            size="sm"
             variant="secondary"
             icon="copy"
             label="Paste"
             grow
             onPress={() => void Clipboard.getStringAsync().then(take)}
           />
-          <Button
-            size="small"
+          <ActionButton
+            size="sm"
             variant="secondary"
             icon="users"
             label="Contacts"
@@ -109,7 +109,7 @@ export function FormKey({ name, exclude, ...field }: FieldProps & { exclude?: st
                   title={c.name}
                   subtitle={fingerprint(c.key)}
                   mono
-                  left={<Avatar name={c.name} id={c.key} />}
+                  left={<NameAvatar name={c.name} id={c.key} />}
                   onPress={() => {
                     f.onChange(c.key);
                     setPicking(false);

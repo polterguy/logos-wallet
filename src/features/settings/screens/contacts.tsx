@@ -12,10 +12,10 @@ import { fingerprint } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
 import { verifiedState } from '@/shared/sync';
 import {
-  Avatar,
-  Button,
+  NameAvatar,
+  ActionButton,
   EmptyState,
-  Icon,
+  AppIcon,
   IconButton,
   ListCard,
   Row,
@@ -52,7 +52,7 @@ export function ContactsScreen() {
       right={<IconButton icon="plus" label="Add contact" onPress={() => setEditing('new')} />}
     >
       <Control>
-        <Icon name="users" size={18} color="ink3" />
+        <AppIcon name="users" size={18} color="ink3" />
         <Input
           value={query}
           onChangeText={setQuery}
@@ -66,7 +66,7 @@ export function ContactsScreen() {
           {shown.map((c) => (
             <Row
               key={c.key}
-              left={<Avatar name={c.name} id={c.key} />}
+              left={<NameAvatar name={c.name} id={c.key} />}
               title={c.name}
               subtitle={[fingerprint(c.key), ...where(c.key)].join(' · ')}
               onPress={() => setEditing(c)}
@@ -125,10 +125,10 @@ function ContactSheet({ contact, open, onClose }: { contact?: Contact; open: boo
           />
         )}
       </FormProvider>
-      <Button label="Save contact" onPress={() => void save()} />
+      <ActionButton label="Save contact" onPress={() => void save()} />
       {contact ? (
         <View className="flex-row flex-wrap gap-2.5">
-          <Button
+          <ActionButton
             grow
             variant="secondary"
             icon="send"
@@ -138,9 +138,9 @@ function ContactSheet({ contact, open, onClose }: { contact?: Contact; open: boo
               router.push(`/wallet/send?key=${encodeURIComponent(contact.key)}`);
             }}
           />
-          <Button
+          <ActionButton
             grow
-            variant="danger"
+            variant="destructive"
             icon="trash"
             label="Delete"
             onPress={() => {

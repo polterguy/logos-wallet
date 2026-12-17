@@ -15,11 +15,11 @@ import { dateTime } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import type { AlertDetail } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   CheckLine,
   Glass,
-  Icon,
+  AppIcon,
   IconButton,
   ListCard,
   Notice,
@@ -84,12 +84,12 @@ export function AlertView({ economy, onCheckAgain }: { economy: EconomyRow; onCh
       footer={
         <>
           {shared ? (
-            <Button label="Open the live ledger" onPress={() => router.dismissTo('/ledger')} />
+            <ActionButton label="Open the live ledger" onPress={() => router.dismissTo('/ledger')} />
           ) : (
-            <Button icon="link" label="Share evidence with the elders" onPress={() => void share()} />
+            <ActionButton icon="link" label="Share evidence with the elders" onPress={() => void share()} />
           )}
           {a.entry && isHash(a.expected) ? (
-            <Button
+            <ActionButton
               icon="server"
               label="Check against a replica"
               variant="secondary"
@@ -101,7 +101,7 @@ export function AlertView({ economy, onCheckAgain }: { economy: EconomyRow; onCh
     >
       <Glass className="items-center gap-3 border-danger px-4 py-5" accessibilityRole="alert">
         <View className="size-18 items-center justify-center rounded-full bg-danger-soft">
-          <Icon name="alert" size={32} color="danger" />
+          <AppIcon name="alert" size={32} color="danger" />
         </View>
         <Text variant="title" align="center">
           This server’s history changed
@@ -160,7 +160,7 @@ export function AlertView({ economy, onCheckAgain }: { economy: EconomyRow; onCh
             {answer[1]}
           </Notice>
         ) : null}
-        <Button
+        <ActionButton
           label="Compare"
           loading={ask.isPending}
           onPress={() =>

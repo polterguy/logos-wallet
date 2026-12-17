@@ -10,7 +10,7 @@ import { FormAmount, FormKey, tryParse } from '@/shared/forms';
 import { money } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
 import { useFollow, useMyWallet } from '@/shared/sync';
-import { Button, Card, ChipPicker, EmptyState, Screen, SignSheet, ValueRow } from '@/shared/ui';
+import { ActionButton, Card, ChipPicker, EmptyState, Screen, SignSheet, ValueRow } from '@/shared/ui';
 import { reviewOf } from '../lib/review';
 import { showNotSent, showSent } from '../lib/outcome';
 import { usualTransfer } from '../lib/portfolio';
@@ -29,7 +29,7 @@ export function SendScreen({ to, amount, switcher }: { to?: string; amount?: str
         <EmptyState
           icon="send"
           title="Register first"
-          action={<Button label="See your economies" onPress={() => router.push('/economies')} />}
+          action={<ActionButton label="See your economies" onPress={() => router.push('/economies')} />}
         >
           Your wallet has to be in an economy before it can send there.
         </EmptyState>
@@ -97,7 +97,9 @@ function SendFormScreen({
       title={`Send ${economy.symbol}`}
       subtitle={`From your ${economy.name} wallet`}
       back
-      footer={<Button label="Review" loading={form.formState.isSubmitting} onPress={() => void review()} />}
+      footer={
+        <ActionButton label="Review" loading={form.formState.isSubmitting} onPress={() => void review()} />
+      }
     >
       {switcher}
       <FormProvider {...form}>

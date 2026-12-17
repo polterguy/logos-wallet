@@ -10,11 +10,11 @@ import { ago } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { LedgerAlertError, type SyncProgress } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   CheckLine,
   EmptyState,
-  Icon,
+  AppIcon,
   IconButton,
   ListCard,
   Notice,
@@ -62,7 +62,7 @@ export function VerifyScreen({ switcher }: { switcher?: ReactNode }) {
           progress={progress}
           message={`Entry #${economy.head_seq} · state hash matches the server`}
         />
-        <Button label="Open the live ledger" onPress={() => router.dismissTo('/ledger')} />
+        <ActionButton label="Open the live ledger" onPress={() => router.dismissTo('/ledger')} />
       </Screen>
     );
   if (economy.status === 'alert') return <AlertView economy={economy} onCheckAgain={run} />;
@@ -86,7 +86,7 @@ function Verified({
     <Screen header={switcher} right={<IconButton icon="refresh" label="Verify again" onPress={onRun} />}>
       <Card className="items-center gap-3 py-5">
         <View className="size-18 items-center justify-center rounded-full bg-accent-soft">
-          <Icon name="shield" size={32} color="accent" />
+          <AppIcon name="shield" size={32} color="accent" />
         </View>
         <Text variant="title" align="center">
           Everything checks out
@@ -115,7 +115,7 @@ function Verified({
           title="State hash"
           subtitle={spacedHash(economy.state_hash)}
           mono
-          right={<Icon name="copy" size={17} color="ink3" />}
+          right={<AppIcon name="copy" size={17} color="ink3" />}
           onPress={() =>
             void Clipboard.setStringAsync(economy.state_hash).then(() => toast('State hash copied'))
           }

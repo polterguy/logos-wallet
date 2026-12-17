@@ -22,7 +22,7 @@ import { percent, plural } from '@/shared/lib/format';
 import { dateTime, now } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { useVerifiedState } from '@/shared/sync';
-import { Button, EmptyState, Screen, SignSheet } from '@/shared/ui';
+import { ActionButton, EmptyState, Screen, SignSheet } from '@/shared/ui';
 import { LABELS, titleOf, type ProposalType } from '../lib/proposal';
 import { buildProposal, useFreshState, usePropose } from '../queries/governance';
 import { proposalSchema, TYPES, type ProposalForm } from '../schemas/governance';
@@ -100,9 +100,13 @@ function Form({
       back
       footer={
         done ? (
-          <Button label="Back to proposals" variant="secondary" onPress={() => router.dismissTo('/govern')} />
+          <ActionButton
+            label="Back to proposals"
+            variant="secondary"
+            onPress={() => router.dismissTo('/govern')}
+          />
         ) : (
-          <Button
+          <ActionButton
             icon="pen"
             label="Sign and propose"
             loading={form.formState.isSubmitting}

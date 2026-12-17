@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Chip, EmptyState, ListCard, Row, Screen, Text } from '@/shared/ui';
+import { ActionButton, StatusBadge, EmptyState, ListCard, Row, Screen, Text } from '@/shared/ui';
 import { ConfirmSheet } from '../components/confirm-sheet';
 import { useProposeCheckpoint, useRequestSquash, useServer, useServerCheckpoints } from '../queries/operator';
 
@@ -15,7 +15,7 @@ export function CheckpointScreen() {
       back
       footer={
         info ? (
-          <Button
+          <ActionButton
             icon="shield"
             label={`Propose the state at entry ${info.sequence}`}
             onPress={() => setOpen(true)}
@@ -33,7 +33,7 @@ export function CheckpointScreen() {
             icon="clock"
             title={`Entry ${pending.sequence}`}
             subtitle="Waiting for the elders. A new proposal replaces it"
-            right={<Chip tone="warn" label="Pending" />}
+            right={<StatusBadge tone="warn" label="Pending" />}
           />
         </ListCard>
       ) : null}

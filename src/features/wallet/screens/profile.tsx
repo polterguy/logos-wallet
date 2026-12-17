@@ -7,14 +7,14 @@ import { Control, Input } from '@/shared/forms';
 import { usePreferences } from '@/shared/stores/preferences';
 import { useToast } from '@/shared/stores/toast';
 import {
-  Button,
+  ActionButton,
   Card,
   Glass,
   Grow,
-  Icon,
+  AppIcon,
   IconButton,
   ListCard,
-  ProgressBar,
+  Progress,
   Ring,
   Row,
   Screen,
@@ -88,7 +88,7 @@ export function ProfileScreen() {
                 : `${p.xp} XP · the highest level`}
             </Text>
           </View>
-          <ProgressBar value={p.level.progress} label="Progress to the next level" />
+          <Progress value={p.level.progress * 100} accessibilityLabel="Progress to the next level" />
         </View>
       </Card>
       <View className="flex-row flex-wrap gap-2">
@@ -133,7 +133,7 @@ export function ProfileScreen() {
               <View
                 className={`size-11 items-center justify-center rounded-full ${b.earned ? 'bg-accent-soft' : 'bg-muted'}`}
               >
-                <Icon name={b.earned ? b.icon : 'lock'} size={20} color={b.earned ? 'accent' : 'ink3'} />
+                <AppIcon name={b.earned ? b.icon : 'lock'} size={20} color={b.earned ? 'accent' : 'ink3'} />
               </View>
               <Text variant="chip" align="center">
                 {b.name}
@@ -157,7 +157,7 @@ export function ProfileScreen() {
             accessibilityLabel="Your name"
           />
         </Control>
-        <Button
+        <ActionButton
           label="Save"
           onPress={() => {
             update({ name: draft.trim() });

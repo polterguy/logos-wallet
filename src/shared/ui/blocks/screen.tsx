@@ -8,10 +8,10 @@ import { queryClient } from '@/shared/api/query-client';
 import { cn } from '@/shared/lib/cn';
 import { useLayout } from '@/shared/lib/layout';
 import { useChrome } from '@/shared/stores/chrome';
-import { IconButton } from './button';
-import { GlassBackdrop, GlassProvider } from './glass';
-import { Text } from './text';
-import { alpha, useTheme } from './theme';
+import { IconButton } from './action-button';
+import { GlassBackdrop, GlassProvider } from '@/shared/ui/glass';
+import { Text } from '@/shared/ui/text';
+import { alpha, useTheme } from '@/shared/ui/theme';
 
 export type ScreenProps = {
   title?: string;

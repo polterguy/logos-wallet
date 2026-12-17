@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { dateTime, duration, now } from '@/shared/lib/time';
-import { ChipPicker } from '@/shared/ui/chip';
-import { IconButton } from '@/shared/ui/button';
-import { Icon } from '@/shared/ui/icon';
+import { ChipPicker } from '@/shared/ui/blocks/pickers';
+import { IconButton } from '@/shared/ui/blocks/action-button';
+import { AppIcon } from '@/shared/ui/blocks/app-icon';
 import { Pressable } from '@/shared/ui/pressable';
 import { Text } from '@/shared/ui/text';
 import { Control, FormField, useField, type FieldProps } from './form-field';
@@ -49,7 +49,7 @@ export function FormDateTime({
       >
         <Control error={!!f.error} changed={f.changed}>
           <Text className="shrink grow py-2">{`in ${duration(left + 30)} · ${dateTime(value)}`}</Text>
-          <Icon name="clock" size={18} color="ink3" />
+          <AppIcon name="clock" size={18} color="ink3" />
         </Control>
       </Pressable>
       {open ? (

@@ -9,9 +9,9 @@ import { shortDay } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { useMyWallet } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
-  Chip,
+  StatusBadge,
   EmptyState,
   Glass,
   Notice,
@@ -81,7 +81,7 @@ function Delegate({ economy }: { economy: EconomyRow }) {
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text variant="label">Current delegate</Text>
           {d?.current ? (
-            <Chip tone={d.here ? 'accent' : 'warn'} label={d.here ? 'Active' : 'On another phone'} />
+            <StatusBadge tone={d.here ? 'accent' : 'warn'} label={d.here ? 'Active' : 'On another phone'} />
           ) : null}
         </View>
         {!d ? (
@@ -113,16 +113,16 @@ function Delegate({ economy }: { economy: EconomyRow }) {
       </Notice>
       {d?.current ? (
         <>
-          <Button
+          <ActionButton
             label="Replace with a new delegate"
             icon="refresh"
             variant="secondary"
             onPress={() => setAsking('replace')}
           />
-          <Button label="Revoke delegate" variant="danger" onPress={() => setAsking('revoke')} />
+          <ActionButton label="Revoke delegate" variant="destructive" onPress={() => setAsking('revoke')} />
         </>
       ) : d ? (
-        <Button label="Make a delegate key" icon="key" loading={replace.isPending} onPress={make} />
+        <ActionButton label="Make a delegate key" icon="key" loading={replace.isPending} onPress={make} />
       ) : null}
       <Sheet
         open={!!asking}
@@ -135,9 +135,9 @@ function Delegate({ economy }: { economy: EconomyRow }) {
             : 'The new key takes over at once, and the old one stops working.'}
         </Text>
         {asking === 'revoke' ? (
-          <Button
+          <ActionButton
             label="Revoke delegate"
-            variant="danger"
+            variant="destructive"
             loading={revoke.isPending}
             onPress={() =>
               revoke.mutate(undefined, {
@@ -151,9 +151,9 @@ function Delegate({ economy }: { economy: EconomyRow }) {
             }
           />
         ) : (
-          <Button label="Replace it" icon="finger" loading={replace.isPending} onPress={make} />
+          <ActionButton label="Replace it" icon="finger" loading={replace.isPending} onPress={make} />
         )}
-        <Button label="Cancel" variant="secondary" onPress={() => setAsking(undefined)} />
+        <ActionButton label="Cancel" variant="secondary" onPress={() => setAsking(undefined)} />
       </Sheet>
     </Screen>
   );

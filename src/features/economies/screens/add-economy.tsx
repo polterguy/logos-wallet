@@ -10,11 +10,11 @@ import { parseLink } from '@/shared/lib/links';
 import { useToast } from '@/shared/stores/toast';
 import { useMyWallet, type SyncProgress } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   CheckLine,
-  Chip,
-  Icon,
+  StatusBadge,
+  AppIcon,
   Notice,
   Pressable,
   QrScanner,
@@ -78,14 +78,14 @@ export function AddEconomyScreen({ id, server }: { id?: string; server?: string 
 
   const footer = added ? (
     mine.registered ? (
-      <Button label={`Open ${added.name}`} onPress={() => router.dismissTo('/wallet')} />
+      <ActionButton label={`Open ${added.name}`} onPress={() => router.dismissTo('/wallet')} />
     ) : (
       <RegisterButton economy={added} />
     )
   ) : found ? (
     <>
-      <Button label={`Add ${found.genesis.name}`} loading={add.isPending} onPress={() => void join()} />
-      <Button
+      <ActionButton label={`Add ${found.genesis.name}`} loading={add.isPending} onPress={() => void join()} />
+      <ActionButton
         label="Not this one"
         variant="secondary"
         disabled={add.isPending}
@@ -93,7 +93,7 @@ export function AddEconomyScreen({ id, server }: { id?: string; server?: string 
       />
     </>
   ) : (
-    <Button label="Check this economy" loading={find.isPending} onPress={() => void check()} />
+    <ActionButton label="Check this economy" loading={find.isPending} onPress={() => void check()} />
   );
 
   if (add.isPending && progress)
@@ -109,8 +109,8 @@ export function AddEconomyScreen({ id, server }: { id?: string; server?: string 
         <>
           <Pressable accessibilityLabel="Scan the economy's QR code" onPress={() => setScanning(true)}>
             <Card className="items-center gap-3 py-10">
-              <Icon name="scan" size={36} color="accent" />
-              <Text variant="row">Scan the economy’s QR code</Text>
+              <AppIcon name="scan" size={36} color="accent" />
+              <Text variant="strong">Scan the economy’s QR code</Text>
             </Card>
           </Pressable>
           <Text variant="sub" align="center">
@@ -132,7 +132,7 @@ export function AddEconomyScreen({ id, server }: { id?: string; server?: string 
         <Card>
           <View className="flex-row flex-wrap items-center justify-between gap-2">
             <Text variant="heading">{`${found.genesis.name} · ${found.genesis.symbol}`}</Text>
-            {added ? <Chip icon="shield" label="Checked" /> : null}
+            {added ? <StatusBadge icon="shield" label="Checked" /> : null}
           </View>
           <CheckLine ok>Genesis hashes to this id</CheckLine>
           <CheckLine ok={!found.elsewhere}>

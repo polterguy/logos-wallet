@@ -8,9 +8,9 @@ import { serverTime, shortDay } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { keepArchive, useMyWallet } from '@/shared/sync';
 import {
-  Avatar,
+  NameAvatar,
   Card,
-  Chip,
+  StatusBadge,
   EmptyState,
   LinkButton,
   ListCard,
@@ -71,7 +71,7 @@ export function CheckpointsScreen() {
             return (
               <Row
                 key={c.id}
-                left={<Avatar icon="shield" tone={pending ? 'info' : 'accent'} />}
+                left={<NameAvatar icon="shield" tone={pending ? 'info' : 'accent'} />}
                 title={`Entry ${c.sequence}${made ? ` · ${shortDay(made)}` : ''}`}
                 subtitle={[
                   pending ? 'Pending' : 'Ratified',
@@ -87,11 +87,11 @@ export function CheckpointsScreen() {
                   .join(' · ')}
                 right={
                   c.matches === false ? (
-                    <Chip tone="danger" icon="alert" label="Differs" />
+                    <StatusBadge tone="danger" icon="alert" label="Differs" />
                   ) : pending ? (
-                    <Chip tone="warn" label="Pending" />
+                    <StatusBadge tone="warn" label="Pending" />
                   ) : kept ? (
-                    <Chip icon="dl" label="Archive kept" />
+                    <StatusBadge icon="dl" label="Archive kept" />
                   ) : c.squash !== 'done' ? (
                     <LinkButton
                       label={busy === c.id ? 'Checking…' : 'Keep archive'}

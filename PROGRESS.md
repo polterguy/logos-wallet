@@ -31,13 +31,34 @@ The next session reads this file first, then carries on at "What's left".
 ### Packages
 
 - The Expo 58 patch updates of 17 December 2026 are in: expo 58.1.4, expo-router 58.1.1, expo-background-task 58.0.15, expo-task-manager 58.0.16, jest-expo 58.0.17, react-native-worklets 0.13.3. Nothing broke, so nothing was rolled back.
-- **The components in `src/shared/ui` are ours, not copied from React Native Reusables**, which the docs asked for. They follow its style. `@rn-primitives/portal`, `@rn-primitives/slot` and `tailwindcss-animate` are installed but unused, and can go.
 - Claims and refunds show their result on the trade's own screen. frontend.md §11.3 asked for a status screen.
 - `victory-native` is 42.0.1, not the latest: 43 and later need the renamed `react-native-skia`, and Expo 58 manages `@shopify/react-native-skia`.
 - `@gorhom/bottom-sheet` works with Reanimated 4, so its fallback isn't needed.
 - **Added `react-native-quick-crypto`** (and `react-native-quick-base64`, which it needs). frontend.md §5.2 asks for scrypt from `@noble/hashes` in under 3 s. In JavaScript on Hermes it took 29.8 s at N = 65536 in a debug build, and a lower N would weaken every backup. Only scrypt uses it, and a test proves it gives noble's result. AES-GCM is still noble's.
 - `msw` is 2.x because 3.x has no CommonJS build for Jest. `tailwind-merge` is 2.x because 3.x is for Tailwind 4. `react-dom` is pinned to match React.
 - The npm scripts set `EXPO_NO_DOTENV=1`, so the Expo CLI never loads the test keys.
+
+### Components
+
+The first version had hand-built components, although frontend.md asked for **React Native Reusables**. On 17 December 2026 they were replaced with the library's own, added with its CLI (`components.json`) and restyled with our tokens and glass. All in `src/shared/ui`: text, icon, button, card, input, textarea, label, switch, checkbox, tabs, toggle, toggle group, badge, avatar, alert, progress, skeleton, separator.
+
+To add another: `npx @react-native-reusables/cli@latest add <name>`, then swap its raw colours and bracket values for our tokens. The CLI's `doctor` says the theme, the `cn` helper and some colours are missing. It looks for fixed file names and the colours written out; ours are in `theme.ts`, `src/shared/lib/cn.ts` and the list in `tailwind.config.js`.
+
+These are ours, with the reason:
+
+| Ours | Why |
+| --- | --- |
+| `glass.tsx` | frontend.md §11.1 |
+| `sheet.tsx` | The library has no bottom sheet. It is on `@gorhom/bottom-sheet`, as the spec says |
+| `toast.tsx` | The library has no toast |
+| `tab-bar.tsx` | frontend.md §11.2 |
+| `pressable.tsx` | The shrink under a finger (design.md 6). The library's Button uses it |
+| `theme.ts` | The tokens for code that can't use classes, such as charts |
+| `blocks/charts`, `blocks/ring`, `blocks/qr` | The library has no charts, rings or QR codes |
+| `blocks/screen`, `panes`, `grow`, `lock-gate`, `logo`, `balance` | The app's frame, its lock, and layout for wide windows and large text |
+| `blocks/action-button`, `app-icon`, `badges`, `notice`, `pickers`, `rows`, `feedback`, `sign-sheet`, `status-screen`, `sync-steps` | Parts of this app, put together from the library's components |
+
+Two choices: the library's Input draws no box, because a native text field can't hold glass, so `Control` in `src/shared/forms` draws it. The Progress bar slides instead of growing, because only transforms may be animated.
 
 ### Where the docs left room, or disagreed
 

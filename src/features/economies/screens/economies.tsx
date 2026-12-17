@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEconomies } from '@/shared/db/hooks';
 import { hostOf } from '@/shared/lib/format';
 import { syncAll } from '@/shared/sync';
-import { Button, EmptyState, IconButton, ListCard, Notice, Screen } from '@/shared/ui';
+import { ActionButton, EmptyState, IconButton, ListCard, Notice, Screen } from '@/shared/ui';
 import { EconomyRow, movedAway } from '../components/economy-row';
 
 export function EconomiesScreen() {
@@ -35,7 +35,7 @@ export function EconomiesScreen() {
           icon="server"
         >{`${e.name} moved to ${hostOf(e.home)}, approved by its elders. The app writes only to its new home.`}</Notice>
       ))}
-      <Button label="Add an economy" icon="plus" variant="secondary" onPress={add} />
+      <ActionButton label="Add an economy" icon="plus" variant="secondary" onPress={add} />
     </Screen>
   );
 }

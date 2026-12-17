@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Text } from './text';
+import { Text } from '@/shared/ui/text';
 
 export const Logo = ({ large }: { large?: boolean }) => (
   <View

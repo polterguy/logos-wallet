@@ -9,9 +9,9 @@ import Animated, {
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
 import { useLessMotion } from '@/shared/lib/motion';
-import { Icon } from './icon';
+import { AppIcon } from './app-icon';
 import { Screen } from './screen';
-import { Text } from './text';
+import { Text } from '@/shared/ui/text';
 
 export type StatusScreenProps = {
   ok: boolean;
@@ -43,7 +43,7 @@ export function StatusScreen({ ok, title, amount, message, children, footer }: S
               ok ? 'border-up bg-up-glass' : 'border-danger bg-down-glass',
             )}
           >
-            <Icon name={ok ? 'check' : 'x'} size={52} color={ok ? 'up' : 'danger'} strokeWidth={2} />
+            <AppIcon name={ok ? 'check' : 'x'} size={52} color={ok ? 'up' : 'danger'} strokeWidth={2} />
           </View>
         </Animated.View>
         <Text variant="title" align="center" accessibilityRole="header" className="pt-2 text-title">

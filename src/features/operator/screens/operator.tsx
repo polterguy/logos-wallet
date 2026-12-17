@@ -4,7 +4,7 @@ import { errorText } from '@/shared/api/errors';
 import { hostOf } from '@/shared/lib/format';
 import { useSession } from '@/shared/stores/session';
 import { useToast } from '@/shared/stores/toast';
-import { Button, EmptyState, ListCard, Notice, Row, Screen } from '@/shared/ui';
+import { ActionButton, EmptyState, ListCard, Notice, Row, Screen } from '@/shared/ui';
 import { signOut, useServer } from '../queries/operator';
 
 export function OperatorScreen() {
@@ -19,7 +19,7 @@ export function OperatorScreen() {
           icon="server"
           title={out ? 'Signed out of Magic' : 'Sign in first'}
           action={
-            <Button
+            <ActionButton
               label={out ? 'Back to settings' : 'Sign in'}
               onPress={() => (out ? router.dismissTo('/settings') : router.replace('/operator/sign-in'))}
             />
@@ -85,7 +85,7 @@ export function OperatorScreen() {
           onPress={() => router.push('/operator/replica')}
         />
       </ListCard>
-      <Button
+      <ActionButton
         label="Sign out of Magic"
         variant="ghost"
         onPress={() =>

@@ -17,8 +17,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardHeight } from '@/shared/lib/keyboard';
 import { useLayout } from '@/shared/lib/layout';
 import { haptic } from '@/shared/lib/haptics';
-import { Glass } from './glass';
-import { Text } from './text';
+import { Glass } from '@/shared/ui/glass';
+import { Text } from '@/shared/ui/text';
 
 const Backdrop = (p: BottomSheetBackdropProps) => (
   <BottomSheetBackdrop {...p} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.45} />

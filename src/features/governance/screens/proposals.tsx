@@ -7,14 +7,14 @@ import { hostOf, plural } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
 import { syncEconomy, useFollow, useMyWallet } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   ConnectionBanner,
   EmptyState,
   IconButton,
   Notice,
   Screen,
-  Segmented,
+  TabPicker,
   SkeletonRows,
   Text,
 } from '@/shared/ui';
@@ -56,7 +56,9 @@ export function ProposalsScreen({
         <EmptyState
           icon="gov"
           title="Join an economy first"
-          action={<Button label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />}
+          action={
+            <ActionButton label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />
+          }
         >
           Its proposals and elders show up here.
         </EmptyState>
@@ -95,7 +97,7 @@ export function ProposalsScreen({
       }
       onRefresh={() => Promise.all([syncEconomy(economy.id).catch(() => undefined), proposals.refetch()])}
     >
-      <Segmented options={TABS} value={tab} onChange={setTab} label="Proposals" />
+      <TabPicker options={TABS} value={tab} onChange={setTab} label="Proposals" />
       {mine.elder && tab === 'pending' && (waiting || toSign) ? (
         <Notice
           tone="info"

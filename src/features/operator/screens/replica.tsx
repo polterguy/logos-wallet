@@ -4,7 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { FormInput } from '@/shared/forms';
 import { hostOf } from '@/shared/lib/format';
 import { ago, serverTime } from '@/shared/lib/time';
-import { Button, Chip, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
+import { ActionButton, StatusBadge, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
 import { ConfirmSheet } from '../components/confirm-sheet';
 import { useReplica, useServer, useStartReplica, useSyncReplica } from '../queries/operator';
 import { replicaSchema } from '../schemas/operator';
@@ -26,9 +26,9 @@ export function ReplicaScreen() {
       back
       footer={
         active ? (
-          <Button icon="refresh" label="Fetch new entries now" onPress={() => setSyncing(true)} />
+          <ActionButton icon="refresh" label="Fetch new entries now" onPress={() => setSyncing(true)} />
         ) : info ? undefined : (
-          <Button
+          <ActionButton
             label="Follow this economy"
             onPress={() => void form.handleSubmit((v) => setSource(v.source))()}
           />
@@ -46,7 +46,7 @@ export function ReplicaScreen() {
             title={hostOf(replica.source ?? '')}
             subtitle={`${synced ? `Synced ${ago(synced)}` : 'Not synced yet'}${replica.error ? ` · ${replica.error}` : ''}`}
             right={
-              <Chip
+              <StatusBadge
                 tone={replica.status === 'error' ? 'danger' : 'up'}
                 label={replica.status === 'error' ? 'Error' : 'Following'}
               />

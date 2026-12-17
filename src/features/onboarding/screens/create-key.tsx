@@ -5,7 +5,7 @@ import { errorText } from '@/shared/api/errors';
 import { faceIdOn } from '@/shared/keys';
 import { fingerprint } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
-import { Button, Card, Glass, Icon, Notice, Screen, Skeleton, SwitchRow, Text } from '@/shared/ui';
+import { ActionButton, Card, Glass, AppIcon, Notice, Screen, Skeleton, SwitchRow, Text } from '@/shared/ui';
 import { useBiometricName, useCreatedKey, useFaceIdSwitch } from '../queries/onboarding';
 
 export function CreateKeyScreen() {
@@ -37,15 +37,19 @@ export function CreateKeyScreen() {
       back
       footer={
         key.isError ? (
-          <Button label="Try again" onPress={() => void key.refetch()} loading={key.isFetching} />
+          <ActionButton label="Try again" onPress={() => void key.refetch()} loading={key.isFetching} />
         ) : (
-          <Button label="Continue to backup" disabled={!key.data} onPress={() => router.push('/backup')} />
+          <ActionButton
+            label="Continue to backup"
+            disabled={!key.data}
+            onPress={() => router.push('/backup')}
+          />
         )
       }
     >
       <View className="items-center gap-3 py-4">
         <View className="size-24 items-center justify-center rounded-full bg-accent-soft">
-          <Icon name="key" size={42} color="accent" />
+          <AppIcon name="key" size={42} color="accent" />
         </View>
         <Text variant="title" align="center">
           {key.data ? 'Key created' : key.isError ? 'No key yet' : 'Making your key'}

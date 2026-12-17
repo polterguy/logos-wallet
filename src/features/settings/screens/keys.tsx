@@ -8,7 +8,17 @@ import { fingerprint } from '@/shared/lib/format';
 import { dateTime } from '@/shared/lib/time';
 import { useEconomyStore } from '@/shared/stores/economy';
 import { useToast } from '@/shared/stores/toast';
-import { Avatar, Button, Chip, Icon, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
+import {
+  NameAvatar,
+  ActionButton,
+  StatusBadge,
+  AppIcon,
+  ListCard,
+  Notice,
+  Row,
+  Screen,
+  Text,
+} from '@/shared/ui';
 
 export function KeysScreen({
   onShareBackup,
@@ -38,17 +48,17 @@ export function KeysScreen({
       {key ? (
         <ListCard>
           <Row
-            left={<Avatar icon="key" tone="accent" />}
+            left={<NameAvatar icon="key" tone="accent" />}
             title="Your key"
             subtitle={fingerprint(key)}
             mono
-            right={<Icon name="copy" size={17} color="ink3" />}
+            right={<AppIcon name="copy" size={17} color="ink3" />}
             onPress={() => void Clipboard.setStringAsync(key).then(() => toast('Public key copied'))}
           />
           {delegates.map((e) => (
             <Row
               key={e.id}
-              left={<Avatar icon="shield" tone="info" />}
+              left={<NameAvatar icon="shield" tone="info" />}
               title={`Delegate key · ${e.name}`}
               subtitle={fingerprint(getDelegatePublicKey(e.id) ?? '')}
               mono
@@ -80,14 +90,17 @@ export function KeysScreen({
           }
           right={
             state.savedAt ? (
-              <Chip tone={state.stale ? 'warn' : 'up'} label={state.stale ? 'Out of date' : 'Up to date'} />
+              <StatusBadge
+                tone={state.stale ? 'warn' : 'up'}
+                label={state.stale ? 'Out of date' : 'Up to date'}
+              />
             ) : undefined
           }
         />
       </ListCard>
-      {hasFile ? <Button icon="dl" label="Save the backup file" onPress={() => void share()} /> : null}
-      <Button
-        variant={hasFile ? 'secondary' : 'primary'}
+      {hasFile ? <ActionButton icon="dl" label="Save the backup file" onPress={() => void share()} /> : null}
+      <ActionButton
+        variant={hasFile ? 'secondary' : 'default'}
         icon="refresh"
         label={hasFile ? 'Make a new one with another passphrase' : 'Make a backup'}
         onPress={() => router.push('/settings/backup')}

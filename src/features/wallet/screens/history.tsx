@@ -7,7 +7,7 @@ import { syncEconomy, type HistoryItem, type HistoryKind } from '@/shared/sync';
 import {
   ChipPicker,
   EmptyState,
-  Icon,
+  AppIcon,
   IconButton,
   ListCard,
   Row,
@@ -111,7 +111,7 @@ export function HistoryScreen({ switcher, embedded }: { switcher?: ReactNode; em
             <Row
               key={f.value}
               title={f.label}
-              right={f.value === filter ? <Icon name="check" size={18} color="accent" /> : <View />}
+              right={f.value === filter ? <AppIcon name="check" size={18} color="accent" /> : <View />}
               onPress={() => {
                 setFilter(f.value);
                 setOpen(false);
