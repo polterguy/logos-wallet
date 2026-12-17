@@ -28,22 +28,23 @@ One Expo app, written in TypeScript (strict). It is not a monorepo.
 | Concern | Choice |
 | --- | --- |
 | Framework | Expo SDK 58 or later (the latest at project start; `expo-hinge` needs 58), in a **development build**. The app has native modules, so it does not run in Expo Go. The New Architecture is on, which react-native-liquidglass requires |
-| Routing | Expo Router, file-based routes in `app/` |
+| Routing | Expo Router, file-based routes in `src/app/` |
 | Styling | NativeWind **4.2.x** with Tailwind CSS **3.4.x**, with the tokens from `design.md` only. design.md §1.3 and React Native Reusables are both written for this pair. Don't use NativeWind 5 or Tailwind 4: v5 is still a release candidate and uses a different setup |
-| Components | React Native Reusables (shadcn for React Native), kept in `src/shared/ui` |
+| Components | Our own, in `src/shared/ui`, in the style of React Native Reusables: `cva` variants, `cn()` and the same CSS variables. None are copied from that library |
 | Glass | `@minalranjit/react-native-liquidglass`, with `react-native-nitro-modules`. Pin the exact version and wrap it (§11.1) |
 | Server data | TanStack Query |
 | App-wide client state | Zustand |
 | Forms | react-hook-form + zod, one schema per form |
 | HTTP | axios, with one client per server (§4), parsing LOGOS responses with `lossless-json` (§4.3) |
-| Sheets | `@gorhom/bottom-sheet` 5.x. Its docs don't yet confirm Reanimated 4, so check it in the day-1 test build (§14). If it fails, use `@expo/ui/community/bottom-sheet`, which has the same API |
+| Sheets | `@gorhom/bottom-sheet` 5.x. It works with Reanimated 4, checked on iOS and Android. Never call `dismiss()` on a sheet that has not been opened: it can't open afterwards |
 | Animation and gestures | Reanimated and Gesture Handler |
-| Charts | victory-native on React Native Skia |
+| Charts | `victory-native` 42.0.1 on `@shopify/react-native-skia`. Versions 43 and later need the renamed `react-native-skia`, which Expo 58 doesn't manage |
 | Lists | FlashList for long lists (history, ledger) |
 | Keys and secrets | `react-native-keychain` 11.x for keys and trade secrets (§5.1); `expo-local-authentication` for the app lock |
 | Local database | `expo-sqlite` |
 | Network status | `@react-native-community/netinfo` |
-| Crypto | `@noble/curves` 1.9.x, `@noble/hashes` 1.8.x and `@noble/ciphers` 1.x, in pure JavaScript. Stay on these major versions: 2.x changes the import paths `src/core` uses. Add `react-native-get-random-values` and import it first in `app/_layout.tsx`: the core calls `crypto.getRandomValues` |
+| Crypto | `@noble/curves` 1.9.x, `@noble/hashes` 1.8.x and `@noble/ciphers` 1.x, in pure JavaScript. Stay on these major versions: 2.x changes the import paths `src/core` uses. Add `react-native-get-random-values` and import it first in `src/entry.ts`, the app's entry file, before `expo-router/entry`. The core calls `crypto.getRandomValues`, and in a release build Expo Router can load a route before `_layout.tsx` runs |
+| Backup key derivation | `react-native-quick-crypto`, with `react-native-quick-base64`, for scrypt only (§5.2). In JavaScript on Hermes, scrypt at N = 65536 took about 30 s in a debug build, and a lower N would weaken every backup |
 | QR | `expo-camera` to scan; `react-native-qrcode-svg` to show |
 | Foldables and dual screens | `expo-hinge` |
 | Haptics | `expo-haptics` |
@@ -58,15 +59,20 @@ The app keeps Miso's frontend architecture, adapted to React Native. Code is spl
 
 ```text
 logos-wallet/
-  app/                          Expo Router: thin route files only
-    _layout.tsx                 polyfills, providers, theme, app lock
+  src/entry.ts                  the app's first module: random source, then the router
+  src/assets/                   icons and splash image
+  src/app/                      Expo Router: thin route files only
+    +native-intent.tsx          turns logoswallet:// links into routes
+    _layout.tsx                 providers, theme, app lock, startup sync, trade watcher
     (onboarding)/               welcome, create-key, backup, restore
     (tabs)/_layout.tsx          floating glass tab bubble (rail on wide screens)
-    (tabs)/wallet/              index, send, review, receive, history, transfer/[id], profile
-    (tabs)/exchange/            index (markets), trades, deal/new, deal/[d], pair/[a]-[b], trade/[id]
+    (tabs)/wallet/              index, send, review, sent, receive, history,
+                                transfer/[op], profile, register
+    (tabs)/exchange/            index (markets), trades, deal/new, deal/[d], pair/[pair], trade/[hashlock]
     (tabs)/govern/              index (proposals), proposal/[id], new, elders
     (tabs)/ledger/              index (live), verify, entry/[seq], checkpoints, archives
-    (tabs)/settings/            index, keys, contacts, security, appearance, about
+    (tabs)/settings/            index, keys, backup, contacts, security,
+                                appearance, about
     economies/                  index, add, [id]
     elder/                      to-sign, delegate
     operator/                   sign-in, create, checkpoint, squash, backups, replica
@@ -74,19 +80,27 @@ logos-wallet/
   src/features/<name>/
     screens/                    full screens, one per route
     components/                 parts of those screens
-    api.ts                      this feature's requests
-    queries.ts                  TanStack Query hooks; keys start with the feature name
-    schemas.ts                  zod schemas for its forms
-    index.ts                    what route files may import
+    queries/                    requests and TanStack Query hooks; keys start with the feature name
+    schemas/                    zod schemas for its forms
+    hooks/                      other hooks
+    lib/                        its logic, without React
+    test/                       its tests
+    index.ts                    what route files may import; the only file at the feature's root
   src/shared/
-    ui/                         React Native Reusables components, glass.tsx, toast, sheet
+    ui/                         our components: glass.tsx, text, button, card, sheet, toast, charts
     forms/                      FormField and the composites (§2.3)
-    api/                        axios client factory, error mapping
+    api/                        axios client factory, error mapping, typed LOGOS endpoints
     db/                         SQLite schema and migrations (§6)
     keys/                       secure storage, signing, app lock (§5)
     lib/                        amounts, time, layout breakpoints, deal links
     stores/                     Zustand stores
+    sync/                       sync and verification (§7), the one path for signed writes, rates
+  src/test/                     Jest mocks, the simulated LOGOS server, integration tests
+.maestro/                       end-to-end journeys (§14.1)
+scripts/                        fixture recording and end-to-end helpers
 ```
+
+A feature has only the folders it needs. `sync/` is in `shared` because wallet, governance, exchange and ledger all need it, and a feature can't import another.
 
 Features: `onboarding`, `economies`, `wallet`, `governance`, `exchange`, `ledger`, `elder`, `operator`, `settings`.
 
@@ -115,14 +129,14 @@ There are three places for state, as in Miso.
 | State | Lives in | Never in |
 | --- | --- | --- |
 | Server data (economy, wallet, proposals, locks, ledger pages) | TanStack Query | Zustand |
-| App-wide client state | Zustand: `session` (unlocked or not, operator login), `economy` (selected economy id), `toast` (the current toast) | Query |
+| App-wide client state | Zustand: `session` (unlocked or not, operator login), `economy` (selected economy id), `toast` (the current toast), `preferences` (theme, haptics, hidden balances), `chrome` (what the focused screen tells the tab bar) | Query |
 | Form state | react-hook-form, inside each form | anywhere else |
 | Verified history, archives, contacts, trades | SQLite (§6) | memory caches beyond Query |
 | Private keys, delegate keys, trade secrets | `react-native-keychain` only, read at the moment of signing | everywhere else |
 
 ### 2.3 Form components
 
-These are the same `FormField` base and composites as in Miso, rebuilt on React Native Reusables, with the same anatomy:
+These are the same `FormField` base and composites as in Miso, rebuilt on `src/shared/ui`, with the same anatomy:
 - A label, with `*` when the field is required.
 - A hint.
 - The control.
@@ -280,6 +294,8 @@ Keys and secrets live in the iOS Keychain and the Android Keystore through `reac
 | Main private key (one for all economies) | `logos.key.main` | `accessControl` from the Face ID switch (below), `accessible: WHEN_UNLOCKED_THIS_DEVICE_ONLY` |
 | Delegate private key, per economy | `logos.key.delegate.<economyId>` | same |
 | Trade secret, per hashlock | `logos.secret.<hashlock>` | same |
+| Key derived from the backup passphrase | `logos.backup` | same. It lets the app add a new secret or delegate key to the backup without asking for the passphrase |
+| Operator ticket (§10.4) | `logos.operator` | `accessible` only: it can't move money |
 
 - The value stored is the PKCS#8 base64 (`exportPkcs8`) for keys, and the 64-hex secret for trades.
 - Only `src/shared/keys` reads them. The exported API is `signWith(keyRef, payload)`, which reads the key, signs and drops it in one call, plus `getPublicKey()`. A key is never returned, logged or held in state.
@@ -312,10 +328,13 @@ The plaintext is JSON:
 ```json
 { "main": "<pkcs8>", "delegates": { "<economyId>": "<pkcs8>" },
   "secrets": [{ "hashlock": "…", "secret": "…", "economy": "…", "lock": "…" }],
-  "contacts": [{ "key": "…", "name": "…" }], "created": "<unix seconds>" }
+  "contacts": [{ "key": "…", "name": "…" }],
+  "economies": [{ "id": "…", "server": "…" }], "created": "<unix seconds>" }
 ```
 
-- Use scrypt from `@noble/hashes` and AES-GCM from `@noble/ciphers`.
+- Use scrypt from `react-native-quick-crypto`, which is native, and AES-GCM from `@noble/ciphers`. A test checks that scrypt gives the same key as `@noble/hashes`.
+- `economies` lets a restore add each economy again, verified from its first entry. A file without it still opens.
+- The app keeps the current encrypted file. When a key or an open-trade secret is added, it updates that file and asks the person to save it again.
 - Measure scrypt on a mid-range Android phone. Keep it under 3 s, lowering `N` to 32768 if needed and writing the value in the file. Run it after showing a progress state, so the UI never freezes without feedback.
 - The passphrase is at least 10 characters, with a strength hint.
 - Save the file through the share sheet (Files, iCloud Drive, Google Drive). The file name is `logos-backup-<yyyy-mm-dd>.lgb`, as in the RestoreBackup mockup, and the restore file picker offers `.lgb` files.
@@ -328,11 +347,11 @@ The plaintext is JSON:
 
 | Table | Columns | Notes |
 | --- | --- | --- |
-| `economies` | `id` (pk), `name, currency, symbol, precision, genesis, home, added_at, head_seq, head_hash, state_hash, verified_at, status` (ok, unsupported, alert) | What the app last **accepted**. Written only by sync after a full check |
-| `entries` | `economy, sequence` (pk together), `previous, operation, type, payload, signatures, hash, seen_at` | Verified ledger entries, kept for history, charts and evidence |
+| `economies` | `id` (pk), `name, currency, symbol, precision, genesis, home, added_at, head_seq, head_hash, state_hash, verified_at, status` (ok, unsupported, alert), `snapshot, trusted_from, alert` | What the app last **accepted**. Written only by sync after a full check. `snapshot` is the accepted state, trusted only if it hashes to `state_hash`, so a launch doesn't check every signature again. `trusted_from` is `genesis` or `checkpoint:<entry>`. `alert` holds the evidence for the Verify alert |
+| `entries` | `economy, sequence` (pk together), `previous, operation, type, payload, signatures, hash, seen_at` | Verified ledger entries, kept for history, charts and evidence. LOGOS entries carry no time, except claims and refunds. `seen_at` is that time, or when this phone first saw the entry, or 0 for entries from the first download |
 | `archives` | `economy, checkpoint` (pk), `from_seq, to_seq, file_uri, verified_at` | Archives downloaded before a squash (§7.3) |
 | `contacts` | `key` (pk), `name, created` | Never sent anywhere |
-| `trades` | `hashlock` (pk), `deal` (canonical JSON), `role` (maker, taker), `my_lock, their_lock, my_economy, their_economy, status, relay_watches (JSON list of `{ server, id }`), updated` | No secret here; it is in secure storage |
+| `trades` | `hashlock` (pk), `deal` (canonical JSON), `role` (maker, taker), `my_lock, their_lock, my_economy, their_economy, status, relay_watches (JSON list of `{ server, id }`), created, updated` | No secret here; it is in secure storage |
 | `progress` | `badge` (pk), `earned_at`; plus `xp` | The game layer (§9.3) |
 | `settings` | `key` (pk), `value` | Theme, haptics |
 
@@ -357,7 +376,7 @@ The home is the `server` of the last migration in `GET migrations` (whether `dep
 
 Sync runs off the render path, in batches of up to 500 entries, yielding between batches so the UI stays responsive.
 
-1. Load the accepted `head_seq`, `head_hash` and state (rebuilt by replaying the stored `entries`, or from a ratified checkpoint snapshot after a squash, see below).
+1. Load the accepted `head_seq`, `head_hash` and state (from the stored `snapshot`, checked against `state_hash`).
 2. Page `GET ledger?after=head_seq&limit=1000` until empty. For each entry, `applyEntry` checks the hash link, operation id, entry hash, signatures, votes and state rules.
 3. Compare the resulting `stateHash` with `GET state`'s `state_hash`, and the last entry's hash with `GET economy`'s `ledger_hash`.
 4. If everything matches, store the entries and the new head and hashes in one transaction, and show "Everything checks out".
@@ -376,7 +395,7 @@ The server has no push, so live means polling.
 | --- | --- | --- |
 | Live ledger, open | `GET ledger?after=head` | every 4 s |
 | Trade with an open lock, open | `GET locks?id=` on both servers | every 5 s |
-| Home, open | `GET wallet` for the selected economy, then `ledger?after` if the nonce or balance changed | every 15 s |
+| Home, open | `GET wallet` for the selected economy, then a sync if the nonce or balance changed. The balances shown always come from the replayed ledger | every 15 s |
 | Anything else | on focus, and pull to refresh | — |
 | Background | stopped, except the trade watcher (§8.5) | — |
 
@@ -449,6 +468,7 @@ Every rate on screen shows "from N trades · M wallets".
 - **Every chart is built from verified data in SQLite**, never from unverified server responses.
 - Gains and losses show an arrow and a + or − sign as well as colour.
 - Values are shown in a LOGOS currency the person picks (Settings), converted with median rates. Never fiat.
+- Entries without a time count as the starting balance, never as a gain in the chart's range.
 - After a squash, a chart starts at the oldest entry held (or earlier with archives).
 
 ### 9.2 Charts
@@ -523,7 +543,7 @@ Mockup files are in `docs/mockup/`, with a picture of each in `docs/mockup/scree
 | `elder/to-sign` | elder | ToSign | §7.3 for squashes |
 | `elder/delegate` | elder | DelegateKey | |
 | `(tabs)/exchange` | exchange | Markets | Your pairs, All, Movers |
-| `(tabs)/exchange/pair/[a]-[b]` | exchange | Rates | Candles |
+| `(tabs)/exchange/pair/[pair]` (`<id>-<id>`) | exchange | Rates | Candles |
 | `(tabs)/exchange/trades` | exchange | Trades | |
 | `(tabs)/exchange/deal/new` | exchange | NewDeal | |
 | `(tabs)/exchange/deal/[d]` | exchange | CheckLock | Opened by a deal link |
@@ -559,7 +579,8 @@ Build these from the same components and patterns as the nearest designed screen
 
 - Tabs: **Wallet, Exchange, Govern, Ledger, Settings**, in the floating glass bubble (§11.2).
 - The economy switcher (a sheet) sits at the top of Wallet, Govern and Ledger. Exchange spans two economies, so it has no switcher.
-- Elder tools appear in Govern for elders only (To sign badge count). Operator appears in Settings only after an operator signs in.
+- Elder tools appear in Govern for elders only (To sign badge count). Operator appears in Settings only after an operator signs in; the sign-in link is on the About page.
+- The bell on Home lists what is waiting: votes, trades to claim, ledger warnings, a missing or outdated backup. LOGOS has no push, so nothing arrives while the app is closed.
 
 ### 10.4 Operator login
 
@@ -583,12 +604,13 @@ Operator endpoints need a Magic login, not a signature. Sign in with `GET /magic
 Rules:
 - Each screen's content goes inside `<GlassBackdrop>`. Floating glass (the tab bubble, the top edge, sheets, toasts, floating buttons) sits **beside** it, not inside: on Android, glass can't bend a view it's part of.
 - Cards inside scroll content use `<Glass variant="card">` too. On Android they render the frosted fill, which is expected.
+- The strip under a scrolled header fades to `bg` instead of blurring: nothing in the stack can blur with a mask.
 - Never animate the glass's own opacity. Fade its content.
 - If the library ever has to go, reimplement `glass.tsx` with `expo-glass-effect` (iOS 26) and `expo-blur` (`BlurTargetView`, `dimezisBlurView`), and nothing else changes.
 
 ### 11.2 Tab bar
 
-The tab bar is a floating capsule, 358 × 64 on phones, 16 pt from the sides and 26 pt above the bottom safe area. Inside it, five items, 52 pt tall, sit on a sliding accent-soft pill that springs to the active tab (`.42s`, overshoot). The active icon lifts and its stroke thickens. Try the library's `GlassNavigationTabBar` first. If it can't match this (five tabs, the sliding pill, our icons), build ours on `<Glass variant="bar">`. On medium and expanded widths, this becomes a rail on the left (§11.6).
+The tab bar is a floating capsule, 358 × 64 on phones, 16 pt from the sides and 26 pt above the bottom safe area. Inside it, five items, 52 pt tall, sit on a sliding accent-soft pill that springs to the active tab (`.42s`, overshoot). The active icon lifts and its stroke thickens. It is our own (`src/shared/ui/tab-bar.tsx`), on `<Glass variant="bar">`: the library's `GlassNavigationTabBar` can't do the sliding pill and the lifted icons. On medium and expanded widths, this becomes a rail on the left (§11.6).
 
 ### 11.3 Feedback
 
@@ -596,7 +618,7 @@ The tab bar is a floating capsule, 358 × 64 on phones, 16 pt from the sides and
 | --- | --- | --- |
 | Toast | `useToast().show(text, tone)`; tones `ok, info, warn, err` with check, info, alert and x icons | One at a time, 62 pt below the top, glass pill, 2.6 s, `accessibilityLiveRegion="polite"`. Used for results that need nothing more |
 | Bottom sheet | `@gorhom/bottom-sheet` with a glass background | Review and sign, Switch economy, Filters, New contact, Notifications, Import a key |
-| Status screen | `StatusScreen` | The end of a money action: Sent, Not sent (reason + "nothing left your wallet"), Claimed, Refunded |
+| Status screen | `StatusScreen` | The end of a money action: Sent, Not sent (reason + "nothing left your wallet", only when the server clearly refused), Not sure yet (no answer). Claims and refunds show their result on the trade's own screen |
 | Inline warning | the form field's bottom line | Advice that doesn't block |
 
 **Rule: every action confirms itself, on the screen where it happened.** An action is anything that signs, sends, saves, deletes or changes a setting. When it succeeds:
@@ -604,7 +626,7 @@ The tab bar is a floating capsule, 358 × 64 on phones, 16 pt from the sides and
 2. change the screen so the result stays visible after the toast fades: the button that did it becomes the next step (for example "Continue to my wallet"), a chip or status line shows the new state, or the item moves to its new place;
 3. never navigate away as the only feedback. If the next screen is elsewhere, show 1 and 2 first and let the person tap on.
 
-While it runs, the button shows a spinner and is disabled, so it can't be tapped twice. When it fails, use an `err` toast with the reason from §4.2 and leave the screen as it was. Money actions still end on a status screen (Sent, Not sent, Claimed, Refunded), as above. Tabs, filters, chips, sheets opening and closing, and switches that only change how the app looks give their feedback by changing visibly, and need no toast.
+While it runs, the button shows a spinner and is disabled, so it can't be tapped twice. When it fails, use an `err` toast with the reason from §4.2 and leave the screen as it was. Money actions still end on a status screen (Sent, Not sent, Not sure yet), as above. Tabs, filters, chips, sheets opening and closing, and switches that only change how the app looks give their feedback by changing visibly, and need no toast.
 
 The mockup shows the result of each action when you tap it; `docs/mockup/screens/after/` has a picture of each one just after the tap.
 
@@ -615,11 +637,11 @@ The mockup shows the result of each action when you tap it; `docs/mockup/screens
 | RestoreBackup | Import key (sheet) | Key imported · fingerprint … (ok) | Sheet closes |
 | CreateKey | Unlock with Face ID switch | On: "Face ID on · every signature asks for it" (info). Off: "Face ID off · signing will ask for your passcode" (warn) | Switch position |
 | AddEconomy, EconomyDetail | Register my wallet here | Registered in <economy> (ok) | Button becomes "Open <economy>" or "Back to wallet" |
-| ProposalDetail | Vote yes, Vote no | Vote signed · +50 XP (ok) | Your row says how you voted; tally and status follow the vote (yes can execute it, no leaves it pending); buttons become "Back to proposals" |
-| Proposals, EconomySheet | Vote yes, Vote no on a card | Voted yes … / Voted no … (ok / info) | Card shows "You voted yes/no" and the new tally; buttons become "Details" |
+| ProposalDetail | Vote yes, Vote no | Vote signed (ok for yes, info for no), with the XP when some was earned (§9.3) | Your row says how you voted; tally and status follow the vote (yes can execute it, no leaves it pending); buttons become "Back to proposals" |
+| Proposals, EconomySheet | Vote yes, Vote no on a card | as ProposalDetail | Card shows "You voted yes/no" and the new tally; buttons become "Details" |
 | NewProposal | Sign and propose | Proposal signed and sent to the elders (ok) | Button becomes "Back to proposals" |
 | ToSign | Sign checkpoint, Sign squash | Checkpoint signed … / Squash signed · 1 of 2 (ok) | Row shows signed and the new count |
-| DelegateKey | Sign checkpoints automatically switch | On: info, says what will be signed without asking. Off: warn, "You will approve each checkpoint yourself" | Switch position |
+| DelegateKey | Sign checkpoints automatically switch | On: info, says what the app signs by itself. The phone still asks for Face ID, because the delegate key has the same rule as the main key (§5.1). Off: warn, "You will approve each checkpoint yourself" | Switch position |
 | NewDeal | Create deal and lock | <amount> locked · send <name> the deal link (ok) | Button becomes "View the trade" |
 | CheckLock | Decline deal | Deal declined · nothing was locked (info) | Button becomes "Back to trades" |
 | TradeDetail | Claim | Claimed 500.00 OAK · both sides done (ok) | Trade shows complete |
@@ -628,7 +650,7 @@ The mockup shows the result of each action when you tap it; `docs/mockup/screens
 | Receive, TransferDetail | Copy | Public key copied / Copied (ok); Payment link copied (info) | Nothing else |
 | TransferDetail | Save <name> as a contact | <name> saved to contacts (ok) | Button becomes "Open contacts" |
 | Contacts | Save contact | <name> saved (ok); "Add a name" or "That isn't a LOGOS public key" (err) | Sheet closes; contact in the list |
-| VerifyAlert | Share evidence with the elders | Evidence sent to the elders (ok) | Button becomes "Open the live ledger" |
+| VerifyAlert | Share evidence with the elders | Evidence shared · send it to the elders (ok). The app opens the share sheet and can't know who gets it | Button becomes "Open the live ledger" |
 | Operator | Sign out of Magic | Signed out of Magic (info) | Button becomes "Back to settings" |
 | Operator, Backups | Create, propose, request, restore | As the sheet says (ok) | §10.2: each ends in a toast |
 
@@ -651,10 +673,10 @@ The mockup shows the result of each action when you tap it; `docs/mockup/screens
 | --- | --- | --- |
 | < 600 | compact | One pane, tab bubble |
 | 600 – 839 | medium | Rail + list and detail (Proposals + a proposal; Trades + a trade) |
-| ≥ 840 | expanded | Rail + up to three panes (Markets, the pair's chart, Live ledger) |
-| spanned across a hinge | dual | One pane per screen; nothing under the hinge (`expo-hinge` gives its rect) |
+| ≥ 840 | expanded | Rail + two panes, or three from 1200 (Markets, the pair's chart, Live ledger) |
+| spanned across a hinge | dual | One pane per screen; nothing under the hinge. `expo-hinge` gives its angle and status but not its position, so a half-open device in a wide window splits in the middle |
 
-- Each feature's `_layout.tsx` picks one, two or three panes.
+- The route files pick one, two or three panes with `<Panes>`: `wallet/index`, `govern/index`, `exchange/index` and `exchange/trades`.
 - Content has a readable maximum width (560 dp for forms and detail, 720 dp for lists).
 - Mockups: TabletTerminal, FoldOpen, DuoSpanned.
 
@@ -690,11 +712,13 @@ The app follows the system text size. The mockups at 130% and 160% are LargeHome
 | Protocol | Jest, `src/core/test` | Both test-vector files byte for byte, invalid cases, replay, tampering | every push |
 | Unit | Jest (`jest-expo`) | zod schemas, `parseAmount`, deal links, error mapping, home calculation, backup encrypt/decrypt round trip | every push |
 | Integration | Jest + React Native Testing Library + MSW | Screens with real providers: send, vote, the lock check refusing a bad lock, the verify alert on a tampered ledger | every push |
-| End-to-end | Maestro | The six journeys in §14.1, on simulators, against the test servers | before every release |
+| End-to-end | Maestro | The journeys in §14.1, on simulators, against the test servers, with `scripts/e2e.sh` | before every release |
 
-Large-text and size checks: snapshot the key screens at text scale 1, 1.3 and 2, and at 390, 820 and 1366 widths.
+Large-text and size checks: render the key screens at text scale 1, 1.3 and 2, and at 390, 820 and 1366 widths.
 
 The core's tests were written for Vitest and converted to Jest globals; all 26 pass under Jest (checked with ts-jest). Run them with `npm test -- src/core`. The tests import JSON, so `tsconfig.json` needs `resolveJsonModule: true`.
+
+MSW stays on 2.x: 3.x has no CommonJS build for Jest. Run the app as a **release** build before every release too. Two bugs showed only there.
 
 ## 13. Lint, format and commits
 
@@ -721,6 +745,8 @@ The core's tests were written for Vitest and converted to Jest globals; all 26 p
 14. **Maestro journeys.**
 
 ### 14.1 Journeys (Maestro)
+
+The flows are in `.maestro/`. They open links instead of scanning codes and stay under 10.00 a payment. The live economy has one elder, so journey 3 needs one vote. PROGRESS.md has the latest results.
 
 1. Join an economy: create key, back up, scan the economy QR, register.
 2. Pay at a shop: scan a receive QR, 12.50 TEST, Face ID, see it in History.
