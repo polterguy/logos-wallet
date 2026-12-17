@@ -12,10 +12,12 @@ name: 1 Join an economy
 - tapOn: 'Continue to backup'
 - tapOn:
     id: 'field-passphrase'
+- waitForAnimationToEnd
 - inputText: 'correct horse battery staple'
 - tapOn: 'Why this matters'
 - tapOn:
     id: 'field-repeat'
+- waitForAnimationToEnd
 - inputText: 'correct horse battery staple'
 - tapOn: 'Why this matters'
 - tapOn: 'Save encrypted backup'

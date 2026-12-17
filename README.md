@@ -78,6 +78,8 @@ src/
   shared/          UI kit, forms, API client, database, keys, sync
   core/            the LOGOS protocol: payloads, signatures, ledger replay
   test/            mocks, a simulated LOGOS server, integration tests
+modules/
+  share-sheet/     the iOS share sheet in Swift, so the app always learns whether a file was saved
 ```
 
 ESLint enforces the borders:

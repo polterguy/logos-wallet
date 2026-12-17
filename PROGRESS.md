@@ -109,12 +109,9 @@ Run on 17 December 2026 with React Native Reusables in, on the **release builds*
 
 **iOS 27.3 with Xcode 27.3.** Also on 17 December 2026: a clean release build, then journeys 1–5 twice on an iPhone 17 Pro simulator, erased before each run. All passed. Earlier that day journey 1 failed twice, because Files is slow to open and save the first time on a phone; the journey now waits for it. Journey 2 failed once, right after importing the key. The cause wasn't found, and it passed in the three runs after that. The table's iOS column is from iOS 26.4. Xcode 27 shows simulators in Device Hub (`open -a DeviceHub`) instead of the Simulator app.
 
-## Known bug, not fixed
-
-- **On iOS the backup screen can spin forever.** It happens when someone taps "Save to Files" and closes the share sheet before Files opens. React Native's `Share` never answers when an option was chosen and then not finished. "Later" and the back arrow are still on the screen. Cancelling inside Files and then closing the sheet works. `expo-sharing` always answers, but doesn't say whether the file was saved, so using it could mark a backup as saved when it wasn't. Everything that uses `src/shared/lib/share.ts` has the same gap.
-
 ## Bugs found by testing, and fixed
 
+- **On iOS the backup screen could spin forever.** It happened when someone tapped "Save to Files" and closed the share sheet before Files opened, because React Native's `Share` never answers then. All sharing on iOS now goes through `modules/share-sheet`, a small Swift module that always says whether the file was saved. `expo-sharing` always answers too, but not whether the file was saved, so it could have marked a lost backup as saved. Checked on iOS 27.3: closing early, closing without choosing, cancelling in Files, cancelling and then saving, and saving. Closing without choosing failed once on an overloaded Mac, then passed five times; the cause wasn't proven. On an iPad only the opening of the sheet was checked. Journeys 1–5 passed again afterwards.
 - **On Android the keyboard covered every sheet with a text field**, its button included, and the bottom of forms. Sheets and forms now stay above it.
 - **Release builds could not create a key.** Expo Router loads some routes before `_layout.tsx`, so the random source came too late. It now loads in `src/entry.ts`, before the router. frontend.md §1 says to import it first in `app/_layout.tsx`, which only works in development.
 - **Android release builds crashed at launch.** R8 removed a constructor that WorkManager needs. `app.json` has a rule to keep it.
