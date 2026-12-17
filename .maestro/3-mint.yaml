@@ -16,7 +16,7 @@ name: 3 Fund a road repair
 - tapOn:
     id: 'field-amount'
 - inputText: '1'
-- hideKeyboard
+- tapOn: 'New proposal'
 - tapOn:
     id: 'field-recipient'
 # The field closes its own keyboard once it holds a whole key.
@@ -27,7 +27,7 @@ name: 3 Fund a road repair
 - tapOn:
     id: 'field-reason'
 - inputText: 'Road repair'
-- hideKeyboard
+- tapOn: 'New proposal'
 - tapOn: 'Sign and propose'
 - tapOn:
     id: 'confirm-sign'

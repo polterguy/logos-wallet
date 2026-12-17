@@ -1,0 +1,11 @@
+# Opens a logoswallet:// link. iOS asks first whether to open the app.
+appId: io.ainiro.logoswallet
+---
+- openLink: ${LINK}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: '^Open$'
+          optional: true

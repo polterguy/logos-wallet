@@ -13,19 +13,36 @@ name: 1 Join an economy
 - tapOn:
     id: 'field-passphrase'
 - inputText: 'correct horse battery staple'
-- hideKeyboard
+- tapOn: 'Why this matters'
 - tapOn:
     id: 'field-repeat'
 - inputText: 'correct horse battery staple'
-- hideKeyboard
+- tapOn: 'Why this matters'
 - tapOn: 'Save encrypted backup'
 - runFlow: parts/unlock.yaml
 - runFlow: parts/unlock.yaml
 # The share sheet belongs to the phone. Android can't tell a save from a close, so closing it counts as saved.
 - extendedWaitUntil:
     visible: '.*logos-backup-.*'
-    timeout: 20000
-- back
+    timeout: 30000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: 'Save to Files'
+      - extendedWaitUntil:
+          visible: '^Save$'
+          timeout: 20000
+      - tapOn: '^Save$'
+      # A second run the same day finds the first run's file.
+      - tapOn:
+          text: 'Replace.*'
+          optional: true
 - extendedWaitUntil:
     visible: 'Continue to my wallet'
     timeout: 10000

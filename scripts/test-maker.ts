@@ -31,7 +31,8 @@ const call = async (url: string, body?: object) => {
 async function lock(taker: string, file: string) {
   const me = importPkcs8(parse(readFileSync('.env.local')).LOGOS_TEST_FOUNDER_B_PKCS8);
   const { secret, hashlock } = createSecret();
-  const expires = String(Math.floor(Date.now() / 1000) + 3 * 3600);
+  // Short, so a failed run gives the money back soon: the taker's lock ends an hour earlier and needs 15 minutes.
+  const expires = String(Math.floor(Date.now() / 1000) + 80 * 60);
   const { nonce } = await call(`${B.home}/wallet?key=${encodeURIComponent(me.publicKey)}`);
   const built = payloads.lock({
     economy: B.id,
