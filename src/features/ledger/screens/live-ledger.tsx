@@ -10,11 +10,11 @@ import { streak } from '@/shared/lib/streak';
 import { ageShort, now } from '@/shared/lib/time';
 import { isUnreachable } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   ConnectionBanner,
   EmptyState,
-  Icon,
+  AppIcon,
   LinkButton,
   LiveDot,
   Notice,
@@ -25,7 +25,7 @@ import {
   Text,
   useTabSpace,
 } from '@/shared/ui';
-import { BarChart } from '@/shared/ui/charts';
+import { BarChart } from '@/shared/ui/blocks/charts';
 import { useLiveLedger } from '../queries/ledger';
 import { describe, lastHour, spacedHash } from '../lib/words';
 
@@ -59,7 +59,7 @@ export function EntryLine({
         className={`min-h-row flex-row items-center gap-3 px-3.5 py-2.5 ${fresh ? 'bg-accent-soft' : ''}`}
       >
         <View className={`size-9 items-center justify-center rounded-control ${TILE[d.tone]}`}>
-          <Icon name={d.icon} size={17} color={d.tone} />
+          <AppIcon name={d.icon} size={17} color={d.tone} />
         </View>
         <View className="shrink grow basis-24">
           <View className="flex-row flex-wrap items-baseline gap-x-2">
@@ -70,7 +70,7 @@ export function EntryLine({
         </View>
         <View className="items-end gap-0.5">
           <Text variant="small">{entry.seen_at ? ageShort(entry.seen_at) : ''}</Text>
-          <Icon name="check" size={14} color="up" strokeWidth={2.25} />
+          <AppIcon name="check" size={14} color="up" strokeWidth={2.25} />
         </View>
       </View>
     </Pressable>
@@ -101,7 +101,9 @@ export function LiveLedgerScreen({
         <EmptyState
           icon="book"
           title="Join an economy first"
-          action={<Button label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />}
+          action={
+            <ActionButton label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />
+          }
         >
           Your phone checks every entry of its ledger, and shows them here as they land.
         </EmptyState>
@@ -159,7 +161,7 @@ export function LiveLedgerScreen({
                   color={economy.status === 'alert' ? 'danger' : 'up'}
                   label="Verified"
                 >
-                  <Icon name="shield" size={18} color={economy.status === 'alert' ? 'danger' : 'up'} />
+                  <AppIcon name="shield" size={18} color={economy.status === 'alert' ? 'danger' : 'up'} />
                 </Ring>
                 <View className="shrink grow">
                   <Text variant="strong">{`Verified to entry #${economy.head_seq}`}</Text>

@@ -3,7 +3,7 @@ import { dealLink, type DealLink } from '@/shared/lib/deal';
 import { shareText } from '@/shared/lib/share';
 import { now } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
-import { Button, Card, Qr, Text } from '@/shared/ui';
+import { ActionButton, Card, Qr, Text } from '@/shared/ui';
 import { markDealShared } from '../queries/exchange';
 
 /** The deal link as a code and as text. It holds no secret: whoever reads it can only see the terms. */
@@ -17,7 +17,7 @@ export function DealShare({ deal, name }: { deal: DealLink; name: string }) {
         variant="sub"
         align="center"
       >{`Show ${name} this code, or send the link. Only their wallet can answer it.`}</Text>
-      <Button
+      <ActionButton
         className="self-stretch"
         icon="link"
         variant="secondary"
@@ -28,7 +28,7 @@ export function DealShare({ deal, name }: { deal: DealLink; name: string }) {
           )
         }
       />
-      <Button
+      <ActionButton
         className="self-stretch"
         icon="copy"
         variant="ghost"

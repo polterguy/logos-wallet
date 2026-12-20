@@ -6,7 +6,7 @@ import { useCurrentEconomy } from '@/shared/db/hooks';
 import { FormInput } from '@/shared/forms';
 import { hostOf } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
-import { Button, Notice, Screen } from '@/shared/ui';
+import { ActionButton, Notice, Screen } from '@/shared/ui';
 import { useSignIn } from '../queries/operator';
 import { signInSchema } from '../schemas/operator';
 
@@ -33,7 +33,9 @@ export function SignInScreen() {
       title="Magic sign-in"
       subtitle="For server administrators"
       back
-      footer={<Button label="Sign in" loading={form.formState.isSubmitting} onPress={() => void submit()} />}
+      footer={
+        <ActionButton label="Sign in" loading={form.formState.isSubmitting} onPress={() => void submit()} />
+      }
     >
       <Notice tone="info" icon="server">
         Operator tools need your Magic login, not a key. None of them can move money or change the elders.

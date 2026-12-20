@@ -1,103 +1,33 @@
-import {
-  ArrowDownLeft,
-  ArrowLeft,
-  ArrowLeftRight,
-  ArrowRight,
-  ArrowUpRight,
-  Bell,
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  CirclePlus,
-  Clock,
-  Copy,
-  Download,
-  Eye,
-  EyeOff,
-  File,
-  Minus,
-  Fingerprint,
-  Hash,
-  Info,
-  KeyRound,
-  Landmark,
-  Link,
-  Lock,
-  Moon,
-  Pencil,
-  Plus,
-  QrCode,
-  RefreshCw,
-  ScanLine,
-  Server,
-  ShieldCheck,
-  SlidersHorizontal,
-  Smartphone,
-  Sun,
-  Trash2,
-  TriangleAlert,
-  User,
-  Users,
-  Wallet,
-  WifiOff,
-  X,
-  type LucideIcon,
-} from 'lucide-react-native';
-import { useTheme, type ColorToken } from './theme';
+import type { LucideIcon, LucideProps } from 'lucide-react-native';
+import { cssInterop } from 'nativewind';
+import * as React from 'react';
+import { cn } from '@/shared/lib/cn';
+import { TextClassContext } from '@/shared/ui/text';
 
-/** The mockups' icon names, drawn with lucide. */
-const ICONS = {
-  wallet: Wallet,
-  swap: ArrowLeftRight,
-  gov: Landmark,
-  book: BookOpen,
-  cog: SlidersHorizontal,
-  send: ArrowUpRight,
-  recv: ArrowDownLeft,
-  scan: ScanLine,
-  qr: QrCode,
-  copy: Copy,
-  link: Link,
-  check: Check,
-  x: X,
-  alert: TriangleAlert,
-  info: Info,
-  chev: ChevronRight,
-  back: ArrowLeft,
-  forward: ArrowRight,
-  down: ChevronDown,
-  plus: Plus,
-  minus: Minus,
-  bell: Bell,
-  eye: Eye,
-  'eye-off': EyeOff,
-  key: KeyRound,
-  finger: Fingerprint,
-  lock: Lock,
-  shield: ShieldCheck,
-  user: User,
-  users: Users,
-  server: Server,
-  mint: CirclePlus,
-  clock: Clock,
-  refresh: RefreshCw,
-  hash: Hash,
-  file: File,
-  dl: Download,
-  trash: Trash2,
-  pen: Pencil,
-  phone: Smartphone,
-  sun: Sun,
-  moon: Moon,
-  wifioff: WifiOff,
-} satisfies Record<string, LucideIcon>;
+type IconProps = LucideProps & { as: LucideIcon } & React.RefAttributes<LucideIcon>;
 
-export type IconName = keyof typeof ICONS;
-export type IconProps = { name: IconName; size?: number; color?: ColorToken; strokeWidth?: number };
-
-export function Icon({ name, size = 20, color = 'ink', strokeWidth = 1.75 }: IconProps) {
-  const { colors } = useTheme();
-  const Glyph = ICONS[name];
-  return <Glyph size={size} color={colors[color]} strokeWidth={strokeWidth} accessible={false} />;
+function IconImpl({ as: IconComponent, ...props }: IconProps) {
+  return <IconComponent {...props} />;
 }
+
+cssInterop(IconImpl, {
+  className: { target: 'style', nativeStyleToProp: { height: 'size', width: 'size', color: 'color' } },
+});
+
+/** React Native Reusables' Icon: any Lucide icon, coloured with classes. Round caps and a 1.75 stroke come from design.md 7. */
+function Icon({ as: IconComponent, className, size = 20, strokeWidth = 1.75, ...props }: IconProps) {
+  const textClass = React.useContext(TextClassContext);
+  return (
+    <IconImpl
+      as={IconComponent}
+      className={cn('text-foreground', textClass, className)}
+      size={size}
+      strokeWidth={strokeWidth}
+      accessible={false}
+      {...props}
+    />
+  );
+}
+
+export { Icon };
+export type { IconProps };

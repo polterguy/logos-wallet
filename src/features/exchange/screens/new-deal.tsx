@@ -19,7 +19,7 @@ import {
   verifiedState,
   walletIn,
 } from '@/shared/sync';
-import { Avatar, Button, EmptyState, LinkButton, Notice, Screen, SignSheet } from '@/shared/ui';
+import { NameAvatar, ActionButton, EmptyState, LinkButton, Notice, Screen, SignSheet } from '@/shared/ui';
 import { moneyOf } from '../components/deal-summary';
 import { DealShare } from '../components/deal-share';
 import { EconomyPick } from '../components/economy-pick';
@@ -41,7 +41,7 @@ export function NewDealScreen({ give, get }: { give?: string; get?: string }) {
         <EmptyState
           icon="swap"
           title="You need a wallet in two economies"
-          action={<Button label="See your economies" onPress={() => router.push('/economies')} />}
+          action={<ActionButton label="See your economies" onPress={() => router.push('/economies')} />}
         >
           Register in both economies first. You lock in one and are paid in the other.
         </EmptyState>
@@ -139,7 +139,7 @@ function Form({
       <Screen
         title="Deal made"
         subtitle={`${moneyOf(give.id, draft.deal.give_amount)} locked`}
-        footer={<Button label="View the trade" onPress={trade} />}
+        footer={<ActionButton label="View the trade" onPress={trade} />}
       >
         <Notice tone="accent" icon="lock" title={`Now send it to ${other}`}>
           {`They check your lock, then lock ${moneyOf(get.id, draft.deal.get_amount)} for you. If they don't by ${dateTime(Number(draft.deal.taker_expires_max))}, you get yours back.`}
@@ -153,7 +153,7 @@ function Form({
       subtitle="You lock first and claim first"
       back
       footer={
-        <Button
+        <ActionButton
           icon="lock"
           label={
             giveUnits
@@ -172,7 +172,7 @@ function Form({
           required
           big
           currency={give}
-          left={<Avatar name={give.name} id={give.id} size="small" />}
+          left={<NameAvatar name={give.name} id={give.id} size="sm" />}
           right={<EconomyPick title="What do you give?" value={give} options={options} onChange={onGive} />}
           helper={`You have ${moneyOf(give.id, wallet.balance.toString())}.`}
         />
@@ -182,7 +182,7 @@ function Form({
           required
           big
           currency={get}
-          left={<Avatar name={get.name} id={get.id} size="small" />}
+          left={<NameAvatar name={get.name} id={get.id} size="sm" />}
           right={<EconomyPick title="What do you want?" value={get} options={options} onChange={onGet} />}
           warning={
             rate && off > 0.2

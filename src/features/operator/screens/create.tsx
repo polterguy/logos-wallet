@@ -9,7 +9,7 @@ import { withXp } from '@/shared/lib/progress';
 import { useEconomyStore } from '@/shared/stores/economy';
 import { useSession } from '@/shared/stores/session';
 import { useToast } from '@/shared/stores/toast';
-import { Button, EmptyState, Notice, Screen, SignSheet } from '@/shared/ui';
+import { ActionButton, EmptyState, Notice, Screen, SignSheet } from '@/shared/ui';
 import { buildGenesis, useCreateEconomy } from '../queries/operator';
 import { genesisSchema, type GenesisForm } from '../schemas/operator';
 
@@ -44,7 +44,7 @@ export function CreateEconomyScreen() {
       back
       footer={
         done ? (
-          <Button
+          <ActionButton
             label={`Open ${done.economy.name}`}
             onPress={() => {
               select(done.economy.id);
@@ -52,7 +52,7 @@ export function CreateEconomyScreen() {
             }}
           />
         ) : (
-          <Button icon="pen" label="Review and sign" onPress={() => void review()} />
+          <ActionButton icon="pen" label="Review and sign" onPress={() => void review()} />
         )
       }
     >

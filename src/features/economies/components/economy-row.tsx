@@ -1,7 +1,7 @@
 import type { EconomyRow as Economy } from '@/shared/db/economies';
 import { money, plural } from '@/shared/lib/format';
 import { walletIn, useVerifiedState } from '@/shared/sync';
-import { Avatar, Chip, Icon, Row } from '@/shared/ui';
+import { NameAvatar, StatusBadge, AppIcon, Row } from '@/shared/ui';
 import { usePendingCount } from '../queries/economies';
 
 export const movedAway = (e: Economy) => (JSON.parse(e.genesis) as { server: string }).server !== e.home;
@@ -25,19 +25,19 @@ export function EconomyRow({
   ].filter(Boolean);
   const right =
     economy.status === 'alert' ? (
-      <Chip tone="danger" icon="alert" label="Warning" />
+      <StatusBadge tone="danger" icon="alert" label="Warning" />
     ) : economy.status === 'unsupported' ? (
-      <Chip tone="warn" icon="alert" label="Update" />
+      <StatusBadge tone="warn" icon="alert" label="Update" />
     ) : selected ? (
-      <Icon name="check" size={18} color="accent" />
+      <AppIcon name="check" size={18} color="accent" />
     ) : pending ? (
-      <Chip tone="info" label="Vote" />
+      <StatusBadge tone="info" label="Vote" />
     ) : movedAway(economy) ? (
-      <Chip tone="warn" icon="server" label="Moved" />
+      <StatusBadge tone="warn" icon="server" label="Moved" />
     ) : undefined;
   return (
     <Row
-      left={<Avatar name={economy.name} id={economy.id} />}
+      left={<NameAvatar name={economy.name} id={economy.id} />}
       title={economy.name}
       subtitle={parts.join(' · ')}
       right={right}

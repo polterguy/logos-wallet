@@ -2,7 +2,7 @@ import type { ErrorBoundaryProps } from 'expo-router';
 import { useEconomies } from '@/shared/db/hooks';
 import { useToast } from '@/shared/stores/toast';
 import { leaveEconomy } from '@/shared/sync';
-import { Button, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
+import { ActionButton, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
 
 /**
  * What a screen shows instead when it throws. It reads nothing an economy's data could break, only names and status, so
@@ -25,7 +25,7 @@ export function RecoveryScreen({ error, retry }: ErrorBoundaryProps) {
       <Notice tone="danger" icon="alert" title="Something here broke">
         {error.message}
       </Notice>
-      <Button label="Try again" onPress={() => void retry()} />
+      <ActionButton label="Try again" onPress={() => void retry()} />
       {economies.length ? (
         <>
           <Text variant="sub">
@@ -39,7 +39,12 @@ export function RecoveryScreen({ error, retry }: ErrorBoundaryProps) {
                 title={e.name}
                 subtitle={e.status === 'ok' ? e.symbol : e.status}
                 right={
-                  <Button size="small" variant="danger" label="Remove" onPress={() => remove(e.id, e.name)} />
+                  <ActionButton
+                    size="sm"
+                    variant="destructive"
+                    label="Remove"
+                    onPress={() => remove(e.id, e.name)}
+                  />
                 }
               />
             ))}

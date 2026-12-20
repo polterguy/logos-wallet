@@ -12,10 +12,10 @@ import { dateTime, duration, now } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { UnknownOutcomeError, useMyWallet } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   CheckLine,
-  Chip,
+  StatusBadge,
   EmptyState,
   ListCard,
   Notice,
@@ -57,7 +57,7 @@ export function CheckLockScreen({ data }: { data: string }) {
         back
         footer={
           existing ? (
-            <Button
+            <ActionButton
               label="Open the trade"
               onPress={() => router.replace(`/exchange/trade/${deal.hashlock}`)}
             />
@@ -156,7 +156,7 @@ function Check({ deal }: { deal: DealLink }) {
       onRefresh={() => check.refetch()}
       footer={
         declined ? (
-          <Button
+          <ActionButton
             label="Back to trades"
             variant="secondary"
             onPress={() => router.dismissTo('/exchange/trades')}
@@ -165,14 +165,14 @@ function Check({ deal }: { deal: DealLink }) {
           <>
             {/* Any failed check means no Lock button (frontend.md 8.3). */}
             {report?.ok && !unregistered && !poor ? (
-              <Button
+              <ActionButton
                 icon="lock"
                 label={`Lock ${amount}`}
                 loading={prepare.isPending}
                 onPress={() => void review()}
               />
             ) : null}
-            <Button
+            <ActionButton
               label="Decline deal"
               variant="secondary"
               onPress={() => {
@@ -190,9 +190,9 @@ function Check({ deal }: { deal: DealLink }) {
           <Text variant="heading" className="text-button">{`Their lock on ${theirs?.name}`}</Text>
           {report ? (
             report.ok ? (
-              <Chip icon="shield" label="All checks passed" />
+              <StatusBadge icon="shield" label="All checks passed" />
             ) : (
-              <Chip tone="danger" icon="alert" label={plural(problems, 'problem')} />
+              <StatusBadge tone="danger" icon="alert" label={plural(problems, 'problem')} />
             )
           ) : null}
         </View>

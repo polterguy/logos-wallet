@@ -95,7 +95,34 @@ export function useTheme() {
   return { scheme, colors: palettes[scheme] as Record<ColorToken, string> };
 }
 
+/** React Native Reusables' names for our tokens, as in global.css. */
+export const ALIASES = {
+  background: 'bg',
+  foreground: 'ink',
+  'card-foreground': 'ink',
+  popover: 'card',
+  'popover-foreground': 'ink',
+  primary: 'accent',
+  'primary-foreground': 'accent-ink',
+  secondary: 'glass-card',
+  'secondary-foreground': 'ink',
+  'accent-foreground': 'accent-ink',
+  'muted-foreground': 'ink3',
+  destructive: 'danger',
+  'destructive-soft': 'danger-soft',
+  border: 'glass-edge',
+  input: 'glass-card',
+  ring: 'accent',
+} as const satisfies Record<string, ColorToken>;
+
+const withAliases = (p: Record<ColorToken, string>) => ({
+  ...p,
+  ...Object.fromEntries(Object.entries(ALIASES).map(([name, token]) => [name, p[token]])),
+});
 const variables = (p: Record<string, string>) =>
   vars(Object.fromEntries(Object.entries(p).map(([k, v]) => [`--${k}`, v])));
 /** The tokens as CSS variables, for the root view. */
-export const themeVariables = { dark: variables(palettes.dark), light: variables(palettes.light) };
+export const themeVariables = {
+  dark: variables(withAliases(palettes.dark)),
+  light: variables(withAliases(palettes.light)),
+};

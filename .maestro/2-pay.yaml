@@ -10,7 +10,10 @@ name: 2 Pay at a shop
       SERVER: ${SERVER_A}
       NAME: 'Evangeline Test Economy'
 - tapOn: 'Open Evangeline Test Economy'
-- openLink: logoswallet://pay?key=${SHOP}&economy=${ID_A}&amount=125
+- runFlow:
+    file: parts/open-link.yaml
+    env:
+      LINK: logoswallet://pay?key=${SHOP}&economy=${ID_A}&amount=125
 - extendedWaitUntil:
     visible: 'Review and sign'
     timeout: 20000
@@ -28,4 +31,4 @@ name: 2 Pay at a shop
 - scrollUntilVisible:
     element: 'History'
 - tapOn: 'History'
-- assertVisible: '−1.25'
+- assertVisible: '.*(−|minus )1\.25.*'

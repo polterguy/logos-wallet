@@ -12,10 +12,10 @@ import { clock, dateTime, duration, now } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { useVerifiedState } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   EmptyState,
-  Icon,
+  AppIcon,
   ListCard,
   Notice,
   Row,
@@ -206,7 +206,7 @@ function Trade({ trade: t, embedded }: { trade: TradeRow; embedded?: boolean }) 
   let footer: ReactNode;
   if (t.status === 'claimable')
     footer = (
-      <Button
+      <ActionButton
         icon="finger"
         label={maker ? claimLabel : `Claim ${get}`}
         loading={claim.isPending || move.isPending}
@@ -216,7 +216,7 @@ function Trade({ trade: t, embedded }: { trade: TradeRow; embedded?: boolean }) 
     );
   else if (expired)
     footer = (
-      <Button
+      <ActionButton
         icon="refresh"
         label={`Get ${give} back`}
         loading={move.isPending}
@@ -225,11 +225,15 @@ function Trade({ trade: t, embedded }: { trade: TradeRow; embedded?: boolean }) 
     );
   else if (t.status === 'one_sided')
     footer = (
-      <Button icon="link" label="Share evidence" variant="secondary" onPress={() => void evidence()} />
+      <ActionButton icon="link" label="Share evidence" variant="secondary" onPress={() => void evidence()} />
     );
   else if (!isOpen(t) && !embedded)
     footer = (
-      <Button label="Back to markets" variant="secondary" onPress={() => router.dismissTo('/exchange')} />
+      <ActionButton
+        label="Back to markets"
+        variant="secondary"
+        onPress={() => router.dismissTo('/exchange')}
+      />
     );
   const deadline = maker ? (theirs?.status === 'locked' ? Number(theirs.expires) : undefined) : undefined;
   const relays = (JSON.parse(t.relay_watches) as Watch[]).length;
@@ -344,9 +348,9 @@ function StepLine({ step, number }: { step: Step; number: number }) {
     >
       <View className={`size-7 items-center justify-center rounded-full ${look}`}>
         {step.state === 'done' ? (
-          <Icon name="check" size={15} color="accent" strokeWidth={2.25} />
+          <AppIcon name="check" size={15} color="accent" strokeWidth={2.25} />
         ) : step.state === 'failed' ? (
-          <Icon name="x" size={15} color="danger" strokeWidth={2.25} />
+          <AppIcon name="x" size={15} color="danger" strokeWidth={2.25} />
         ) : (
           <Text variant="chip" tone={step.state === 'now' ? 'info' : 'ink3'} maxFontSizeMultiplier={1}>
             {number}

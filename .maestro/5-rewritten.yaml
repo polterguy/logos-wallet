@@ -11,6 +11,6 @@ name: 5 Catch a rewritten history
     timeout: 60000
 - tapOn: 'See what differs'
 - assertVisible: 'This server’s history changed'
-- assertVisible: 'You accepted'
-- assertVisible: 'Server now shows'
+- assertVisible: 'You accepted.*'
+- assertVisible: 'Server now shows.*'
 - assertVisible: 'Share evidence with the elders'

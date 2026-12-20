@@ -1,7 +1,7 @@
 import { useCurrentEconomy } from '@/shared/db/hooks';
 import { fingerprint, hostOf } from '@/shared/lib/format';
 import { buildRegister, useMyWallet } from '@/shared/sync';
-import { Button, EmptyState, goBack, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
+import { ActionButton, EmptyState, goBack, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
 import { RegisterButton } from '../components/register-button';
 
 export function RegisterScreen() {
@@ -20,7 +20,7 @@ export function RegisterScreen() {
       back
       footer={
         mine.registered ? (
-          <Button label="Back to wallet" onPress={goBack} />
+          <ActionButton label="Back to wallet" onPress={goBack} />
         ) : (
           <RegisterButton economy={economy} />
         )

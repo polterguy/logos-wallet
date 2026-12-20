@@ -81,12 +81,21 @@
   :root {
     --background: var(--bg);
     --foreground: var(--ink);
+    --card-foreground: var(--ink);
+    --popover: var(--card);
+    --popover-foreground: var(--ink);
     --primary: var(--accent);
     --primary-foreground: var(--accent-ink);
+    --secondary: var(--glass-card);
+    --secondary-foreground: var(--ink);
+    --accent-foreground: var(--accent-ink);
+    --muted-foreground: var(--ink3);
+    --destructive: var(--danger);
+    --destructive-soft: var(--danger-soft);
     --border: var(--glass-edge);
     --input: var(--glass-card);
     --ring: var(--accent);
-    --muted-foreground: var(--ink3);
-    --destructive: var(--danger); --knob: #ffffff; --qr: #ecf1f6;
+    --knob: #ffffff;
+    --qr: #ecf1f6;
   }
 }

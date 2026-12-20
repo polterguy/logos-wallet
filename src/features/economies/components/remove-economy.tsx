@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { EconomyRow } from '@/shared/db/economies';
 import { useToast } from '@/shared/stores/toast';
 import { leaveEconomy } from '@/shared/sync';
-import { Button, ListCard, Row, Sheet, Text } from '@/shared/ui';
+import { ActionButton, ListCard, Row, Sheet, Text } from '@/shared/ui';
 
 /** Takes an economy off this phone, also one that failed a check or that this app can't read. */
 export function RemoveEconomy({ economy }: { economy: Pick<EconomyRow, 'id' | 'name'> }) {
@@ -30,8 +30,8 @@ export function RemoveEconomy({ economy }: { economy: Pick<EconomyRow, 'id' | 'n
           The app forgets this ledger and stops following it. Your key stays, so adding the economy again
           brings your wallet back.
         </Text>
-        <Button label="Remove" variant="danger" onPress={remove} />
-        <Button label="Keep it" variant="secondary" onPress={() => setOpen(false)} />
+        <ActionButton label="Remove" variant="destructive" onPress={remove} />
+        <ActionButton label="Keep it" variant="secondary" onPress={() => setOpen(false)} />
       </Sheet>
     </>
   );

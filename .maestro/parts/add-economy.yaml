@@ -1,11 +1,15 @@
 # Opens an economy's link, the same text its QR code holds: an emulator has nothing to point a camera at.
 appId: io.ainiro.logoswallet
 ---
-- openLink: logoswallet://economy?id=${ID}&server=${SERVER}
+- runFlow:
+    file: open-link.yaml
+    env:
+      LINK: logoswallet://economy?id=${ID}&server=${SERVER}
 - extendedWaitUntil:
     visible: 'Add ${NAME}'
     timeout: 30000
-- assertVisible: 'Genesis hashes to this id'
+# On iOS a line or row is one element that reads its whole text, so these look for a part of it.
+- assertVisible: '.*Genesis hashes to this id'
 - tapOn: 'Add ${NAME}'
 - extendedWaitUntil:
     visible: '.*state hash matches'

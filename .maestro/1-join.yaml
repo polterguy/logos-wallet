@@ -12,20 +12,52 @@ name: 1 Join an economy
 - tapOn: 'Continue to backup'
 - tapOn:
     id: 'field-passphrase'
+- waitForAnimationToEnd
 - inputText: 'correct horse battery staple'
-- hideKeyboard
+- tapOn: 'Why this matters'
 - tapOn:
     id: 'field-repeat'
+- waitForAnimationToEnd
 - inputText: 'correct horse battery staple'
-- hideKeyboard
+- tapOn: 'Why this matters'
 - tapOn: 'Save encrypted backup'
 - runFlow: parts/unlock.yaml
 - runFlow: parts/unlock.yaml
 # The share sheet belongs to the phone. Android can't tell a save from a close, so closing it counts as saved.
 - extendedWaitUntil:
     visible: '.*logos-backup-.*'
-    timeout: 20000
-- back
+    timeout: 30000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      # 'Save to Files'. Maestro sees it, but with a place relative to the sheet, so a tap by name lands above it.
+      - waitForAnimationToEnd
+      - tapOn:
+          point: '39%,88%'
+      # 'Save', on the Files screen. It is another app's, and Maestro can't see into it. The first time on a phone it
+      # takes long to open, and a tap before that closes the share sheet. So wait until the sheet is covered.
+      - extendedWaitUntil:
+          notVisible: '.*logos-backup-.*'
+          timeout: 60000
+      - waitForAnimationToEnd
+      # Again if the button wasn't ready. Once the file is saved, nothing in the app is under this spot.
+      - repeat:
+          times: 3
+          while:
+            notVisible: 'Continue to my wallet'
+          commands:
+            - tapOn:
+                point: '87%,13%'
+            - extendedWaitUntil:
+                visible: 'Continue to my wallet'
+                timeout: 25000
+                optional: true
 - extendedWaitUntil:
     visible: 'Continue to my wallet'
     timeout: 10000

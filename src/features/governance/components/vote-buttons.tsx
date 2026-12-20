@@ -7,7 +7,7 @@ import { useNames } from '@/shared/db/hooks';
 import { withXp } from '@/shared/lib/progress';
 import { dateTime } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
-import { Button, SignSheet } from '@/shared/ui';
+import { ActionButton, SignSheet } from '@/shared/ui';
 import { LABELS, titleOf, type ParsedProposal } from '../lib/proposal';
 import { useVote } from '../queries/governance';
 
@@ -36,9 +36,9 @@ export function VoteButtons({
     setVote(v);
     setOpen(true);
   };
-  const size = small ? 'small' : 'default';
+  const size = small ? 'sm' : 'default';
   const yes = (
-    <Button
+    <ActionButton
       key="yes"
       grow
       size={size}
@@ -47,7 +47,9 @@ export function VoteButtons({
       onPress={ask('yes')}
     />
   );
-  const no = <Button key="no" grow size={size} variant="secondary" label="Vote no" onPress={ask('no')} />;
+  const no = (
+    <ActionButton key="no" grow size={size} variant="secondary" label="Vote no" onPress={ask('no')} />
+  );
   return (
     <>
       <View className="flex-row flex-wrap gap-2.5">{yesFirst ? [yes, no] : [no, yes]}</View>

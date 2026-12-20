@@ -5,7 +5,17 @@ import { useEntry, useNames } from '@/shared/db/hooks';
 import { fingerprint, plural, shortHash } from '@/shared/lib/format';
 import { dateTime } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
-import { Avatar, Card, Chip, EmptyState, IconButton, ListCard, Row, Screen, Text } from '@/shared/ui';
+import {
+  NameAvatar,
+  Card,
+  StatusBadge,
+  EmptyState,
+  IconButton,
+  ListCard,
+  Row,
+  Screen,
+  Text,
+} from '@/shared/ui';
 import { describe } from '../lib/words';
 
 export function EntryDetailScreen({ economyId, sequence }: { economyId: string; sequence: number }) {
@@ -35,14 +45,14 @@ export function EntryDetailScreen({ economyId, sequence }: { economyId: string; 
   return (
     <Screen title={`Entry #${sequence}`} subtitle={economy.name} back tabBar={false}>
       <View className="items-center gap-2 py-3">
-        <Avatar size="large" icon={d.icon} tone={d.tone} />
+        <NameAvatar size="lg" icon={d.icon} tone={d.tone} />
         <Text variant="title" align="center">
           {d.title}
         </Text>
         <Text variant="sub" align="center">
           {d.detail}
         </Text>
-        <Chip icon="shield" label="Checked on this phone" />
+        <StatusBadge icon="shield" label="Checked on this phone" />
       </View>
       <ListCard>
         {hash('Operation id', entry.operation)}
@@ -67,7 +77,7 @@ export function EntryDetailScreen({ economyId, sequence }: { economyId: string; 
           {signers.map((s) => (
             <Row
               key={s.key}
-              left={<Avatar name={names.of(s.key)} id={s.key} />}
+              left={<NameAvatar name={names.of(s.key)} id={s.key} />}
               title={names.of(s.key)}
               subtitle={fingerprint(s.key)}
               mono

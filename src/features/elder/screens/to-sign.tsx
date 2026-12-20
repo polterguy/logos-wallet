@@ -10,12 +10,12 @@ import { withXp } from '@/shared/lib/progress';
 import { useToast } from '@/shared/stores/toast';
 import { readArchive, useMyWallet } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
   CheckLine,
-  Chip,
+  StatusBadge,
   EmptyState,
-  Icon,
+  AppIcon,
   IconButton,
   Notice,
   Screen,
@@ -127,7 +127,7 @@ function ItemCard({
   return (
     <Card testID={`to-sign-${item.kind}`}>
       <View className="flex-row flex-wrap items-center justify-between gap-2">
-        <Chip
+        <StatusBadge
           tone={squash ? 'warn' : 'info'}
           icon={squash ? 'trash' : 'shield'}
           label={squash ? 'Squash' : 'Checkpoint'}
@@ -162,7 +162,7 @@ function ItemCard({
       <Text variant="mono-sm">{`state ${shortHash(item.fields.state_hash)} · ledger ${shortHash(item.fields.ledger_hash)}`}</Text>
       {squash && archive && file ? (
         <View className="flex-row items-center gap-2">
-          <Icon name="dl" size={16} color="accent" />
+          <AppIcon name="dl" size={16} color="accent" />
           <Text
             variant="sub"
             className="text-ink"
@@ -171,7 +171,7 @@ function ItemCard({
       ) : null}
       {item.mine ? (
         <View className="flex-row items-center gap-2">
-          <Icon name="check" size={16} color="up" />
+          <AppIcon name="check" size={16} color="up" />
           <Text variant="sub" tone="up" className="shrink">
             {item.signers >= item.required
               ? 'Signed · ratified'
@@ -179,8 +179,8 @@ function ItemCard({
           </Text>
         </View>
       ) : item.problems.length ? null : squash && !file ? (
-        <Button
-          size="small"
+        <ActionButton
+          size="sm"
           variant="secondary"
           icon="dl"
           label="Download and check the archive"
@@ -193,9 +193,9 @@ function ItemCard({
           }
         />
       ) : (
-        <Button
-          size="small"
-          variant={squash ? 'secondary' : 'primary'}
+        <ActionButton
+          size="sm"
+          variant={squash ? 'secondary' : 'default'}
           icon="finger"
           label={squash ? 'Sign squash' : 'Sign checkpoint'}
           loading={sign.isPending}

@@ -7,7 +7,7 @@ import { shareFile } from '@/shared/lib/share';
 import { ago } from '@/shared/lib/time';
 import { useToast } from '@/shared/stores/toast';
 import { readArchive, verifyArchive } from '@/shared/sync';
-import { Button, Card, Chip, EmptyState, Screen, Text } from '@/shared/ui';
+import { ActionButton, Card, StatusBadge, EmptyState, Screen, Text } from '@/shared/ui';
 
 const size = (bytes: number) =>
   bytes > 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`;
@@ -43,22 +43,22 @@ export function ArchivesScreen() {
           <Card key={a.checkpoint}>
             <View className="flex-row flex-wrap items-center justify-between gap-2">
               <Text variant="heading">{`Entries ${a.from_seq} to ${a.to_seq}`}</Text>
-              <Chip icon="shield" label="Verified" />
+              <StatusBadge icon="shield" label="Verified" />
             </View>
             <Text variant="sub">{`${file ? size(file.size) : 'File missing'} · verified ${ago(a.verified_at)}`}</Text>
             <View className="flex-row flex-wrap gap-2.5">
-              <Button
+              <ActionButton
                 grow
-                size="small"
+                size="sm"
                 variant="secondary"
                 icon="refresh"
                 label="Check again"
                 loading={busy === a.checkpoint}
                 onPress={() => void check(a)}
               />
-              <Button
+              <ActionButton
                 grow
-                size="small"
+                size="sm"
                 variant="secondary"
                 icon="dl"
                 label="Save a copy"

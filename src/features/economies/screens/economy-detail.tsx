@@ -11,10 +11,10 @@ import { useEconomyStore } from '@/shared/stores/economy';
 import { useToast } from '@/shared/stores/toast';
 import { syncEconomy, useFollow, useMyWallet, useVerifiedState } from '@/shared/sync';
 import {
-  Button,
+  ActionButton,
   Card,
-  ChangeChip,
-  Chip,
+  ChangeBadge,
+  StatusBadge,
   ConnectionBanner,
   EmptyState,
   IconButton,
@@ -27,7 +27,7 @@ import {
   Stat,
   Text,
 } from '@/shared/ui';
-import { BarChart, LineChart } from '@/shared/ui/charts';
+import { BarChart, LineChart } from '@/shared/ui/blocks/charts';
 import { supplySteps, transfersPerDay } from '../lib/charts';
 import { RegisterButton } from '../components/register-button';
 import { RemoveEconomy } from '../components/remove-economy';
@@ -78,7 +78,7 @@ export function EconomyDetailScreen({ id }: { id: string }) {
       onRefresh={() => syncEconomy(id).catch(() => undefined)}
       footer={
         mine.registered ? (
-          <Button label="Open this wallet" variant="secondary" onPress={() => open('/wallet')} />
+          <ActionButton label="Open this wallet" variant="secondary" onPress={() => open('/wallet')} />
         ) : economy.status === 'ok' ? (
           <RegisterButton economy={economy} />
         ) : undefined
@@ -90,8 +90,8 @@ export function EconomyDetailScreen({ id }: { id: string }) {
           icon="alert"
           title="This ledger failed a check"
           action={
-            <Button
-              size="small"
+            <ActionButton
+              size="sm"
               variant="secondary"
               label="See what differs"
               onPress={() => open('/ledger/verify')}
@@ -113,12 +113,12 @@ export function EconomyDetailScreen({ id }: { id: string }) {
             <Text variant="title">{formatAmount(state.supply, economy.precision)}</Text>
           </View>
           {supply.mints.length ? (
-            <ChangeChip
+            <ChangeBadge
               value={1}
               text={`+${formatAmount(supply.minted, economy.precision)} · ${plural(supply.mints.length, 'mint')}`}
             />
           ) : (
-            <Chip label="No mints yet" />
+            <StatusBadge label="No mints yet" />
           )}
         </View>
         <LineChart
@@ -152,7 +152,7 @@ export function EconomyDetailScreen({ id }: { id: string }) {
           iconColor="accent"
           title={hostOf(economy.home)}
           subtitle={`${migrations ? `Home after ${plural(migrations, 'move')}` : 'Home since genesis'} · epoch ${state.epoch}${follow.unreachable ? ' · not answering' : ''}`}
-          right={<Chip label="Home" />}
+          right={<StatusBadge label="Home" />}
           onPress={() =>
             void Clipboard.setStringAsync(economy.home).then(() => toast('Server address copied', 'info'))
           }
@@ -176,7 +176,7 @@ export function EconomyDetailScreen({ id }: { id: string }) {
         <Text variant="sub" align="center">
           It holds the economy’s id and server. Their phone checks both.
         </Text>
-        <Button
+        <ActionButton
           icon="copy"
           label="Copy the link"
           variant="secondary"

@@ -7,9 +7,9 @@ import { useToast } from '@/shared/stores/toast';
 import { syncAll, usePairs } from '@/shared/sync';
 import {
   BigAmount,
-  Button,
+  ActionButton,
   Card,
-  ChangeChip,
+  ChangeBadge,
   ChipPicker,
   EmptyState,
   IconButton,
@@ -18,7 +18,7 @@ import {
   Stat,
   Text,
 } from '@/shared/ui';
-import { CandleChart } from '@/shared/ui/charts';
+import { CandleChart } from '@/shared/ui/blocks/charts';
 import { dailyCandles, inRange, RANGES, type Range } from '../lib/candles';
 import { isWatched, toggleWatched } from '../queries/exchange';
 
@@ -67,13 +67,13 @@ export function PairScreen({ a, b, embedded }: { a: string; b: string; embedded?
       }
       footer={
         <View className="flex-row flex-wrap gap-2.5">
-          <Button
+          <ActionButton
             grow
             variant="secondary"
             label={`Sell ${pair.b.symbol}`}
             onPress={() => deal(pair.b.id, pair.a.id)}
           />
-          <Button
+          <ActionButton
             grow
             icon="swap"
             label={`Buy ${pair.b.symbol}`}
@@ -90,7 +90,7 @@ export function PairScreen({ a, b, embedded }: { a: string; b: string; embedded?
         />
         <View className="flex-row flex-wrap items-center gap-3">
           {pair.change !== undefined && pair.rate ? (
-            <ChangeChip
+            <ChangeBadge
               value={pair.change}
               text={`${formatRate(Math.abs(pair.rate - pair.rate / (1 + pair.change)))} (${Math.abs(pair.change * 100).toFixed(1)}%)`}
             />

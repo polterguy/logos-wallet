@@ -4,22 +4,22 @@ The next session reads this file first, then carries on at "What's left".
 
 ## Status
 
-| Step (frontend.md §14) | State |
-| --- | --- |
-| 1. Project setup | Done on the simulator and emulator. **The test on real phones is yours**: see the checklist below |
-| 2. Shared | Done |
-| 3. Keys | Done |
-| 4. Onboarding | Done |
-| 5. Economies and sync | Done |
-| 6. Wallet | Done |
-| 7. Governance | Done |
-| 8. Ledger | Done |
-| 9. Elder tools | Done. Never run against a live checkpoint, because neither test server has one |
-| 10. Exchange | Done |
-| 11. Charts and game layer | Done |
-| 12. Settings and Operator | Done. The operator calls have never run against a server: they need a Magic login |
-| 13. Adaptive layouts and large text | Done. The hinge layout has not been seen on a foldable |
-| 14. Maestro journeys | 1 to 5 pass on Android. 6 needs you: see below |
+| Step (frontend.md §14)              | State                                                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 1. Project setup                    | Done on the simulator and emulator. **The test on real phones is yours**: see the checklist below |
+| 2. Shared                           | Done                                                                                              |
+| 3. Keys                             | Done                                                                                              |
+| 4. Onboarding                       | Done                                                                                              |
+| 5. Economies and sync               | Done                                                                                              |
+| 6. Wallet                           | Done                                                                                              |
+| 7. Governance                       | Done                                                                                              |
+| 8. Ledger                           | Done                                                                                              |
+| 9. Elder tools                      | Done. Never run against a live checkpoint, because neither test server has one                    |
+| 10. Exchange                        | Done                                                                                              |
+| 11. Charts and game layer           | Done                                                                                              |
+| 12. Settings and Operator           | Done. The operator calls have never run against a server: they need a Magic login                 |
+| 13. Adaptive layouts and large text | Done. The hinge layout has not been seen on a foldable                                            |
+| 14. Maestro journeys                | 1 to 5 pass on Android and iOS. 6 needs a server: see "For Evangeline"                            |
 
 ## Decisions
 
@@ -30,11 +30,35 @@ The next session reads this file first, then carries on at "What's left".
 
 ### Packages
 
+- The Expo 58 patch updates of 17 December 2026 are in: expo 58.1.4, expo-router 58.1.1, expo-background-task 58.0.15, expo-task-manager 58.0.16, jest-expo 58.0.17, react-native-worklets 0.13.3. Nothing broke, so nothing was rolled back.
+- Claims and refunds show their result on the trade's own screen. frontend.md §11.3 asked for a status screen.
 - `victory-native` is 42.0.1, not the latest: 43 and later need the renamed `react-native-skia`, and Expo 58 manages `@shopify/react-native-skia`.
 - `@gorhom/bottom-sheet` works with Reanimated 4, so its fallback isn't needed.
 - **Added `react-native-quick-crypto`** (and `react-native-quick-base64`, which it needs). frontend.md §5.2 asks for scrypt from `@noble/hashes` in under 3 s. In JavaScript on Hermes it took 29.8 s at N = 65536 in a debug build, and a lower N would weaken every backup. Only scrypt uses it, and a test proves it gives noble's result. AES-GCM is still noble's.
 - `msw` is 2.x because 3.x has no CommonJS build for Jest. `tailwind-merge` is 2.x because 3.x is for Tailwind 4. `react-dom` is pinned to match React.
 - The npm scripts set `EXPO_NO_DOTENV=1`, so the Expo CLI never loads the test keys.
+
+### Components
+
+The first version had hand-built components, although frontend.md asked for **React Native Reusables**. On 17 December 2026 they were replaced with the library's own, added with its CLI (`components.json`) and restyled with our tokens and glass. All in `src/shared/ui`: text, icon, button, card, input, textarea, label, switch, checkbox, tabs, toggle, toggle group, badge, avatar, alert, progress, skeleton, separator.
+
+To add another: `npx @react-native-reusables/cli@latest add <name>`, then swap its raw colours and bracket values for our tokens. The CLI's `doctor` says the theme, the `cn` helper and some colours are missing. It looks for fixed file names and the colours written out; ours are in `theme.ts`, `src/shared/lib/cn.ts` and the list in `tailwind.config.js`.
+
+These are ours, with the reason:
+
+| Ours                                                                                                                               | Why                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `glass.tsx`                                                                                                                        | frontend.md §11.1                                                                  |
+| `sheet.tsx`                                                                                                                        | The library has no bottom sheet. It is on `@gorhom/bottom-sheet`, as the spec says |
+| `toast.tsx`                                                                                                                        | The library has no toast                                                           |
+| `tab-bar.tsx`                                                                                                                      | frontend.md §11.2                                                                  |
+| `pressable.tsx`                                                                                                                    | The shrink under a finger (design.md 6). The library's Button uses it              |
+| `theme.ts`                                                                                                                         | The tokens for code that can't use classes, such as charts                         |
+| `blocks/charts`, `blocks/ring`, `blocks/qr`                                                                                        | The library has no charts, rings or QR codes                                       |
+| `blocks/screen`, `panes`, `grow`, `lock-gate`, `logo`, `balance`                                                                   | The app's frame, its lock, and layout for wide windows and large text              |
+| `blocks/action-button`, `app-icon`, `badges`, `notice`, `pickers`, `rows`, `feedback`, `sign-sheet`, `status-screen`, `sync-steps` | Parts of this app, put together from the library's components                      |
+
+Two choices: the library's Input draws no box, because a native text field can't hold glass, so `Control` in `src/shared/forms` draws it. The Progress bar slides instead of growing, because only transforms may be animated.
 
 ### Where the docs left room, or disagreed
 
@@ -70,31 +94,35 @@ On Android, with Maestro: joined with a new wallet, paid 1.25 TEST, passed anoth
 
 ## Maestro journeys
 
-Run on an Android 16 emulator against the live servers with `scripts/e2e.sh`, on the release build.
+Run on 17 December 2026 with React Native Reusables in, on the **release builds**, against the live servers.
 
-| Journey | Result | How it differs from frontend.md §14.1 |
-| --- | --- | --- |
-| 1. Join an economy | Pass | Opens the economy's link instead of scanning it |
-| 2. Pay at a shop | Pass | 1.25 TEST, to stay under your limit. Link instead of scan |
-| 3. Fund a road repair | Pass | One elder, because the live economy has one. Two elders voting is in `govern.test.tsx` |
-| 4. Trade through a deal link | Pass | The app is the taker and a script is the maker |
-| 5. Catch a rewritten history | Pass | The phone's memory is changed instead of the server, because a LOGOS server must be a public https host. Needs a build made with `scripts/debuggable.gradle` |
-| 6. Move the economy | **Not run** | Needs an empty LOGOS server and its Magic login. The app's side is tested in `squash.test.ts` |
+| Journey                      | Android        | iOS simulator                          | How it differs from frontend.md §14.1                                                                                                                                      |
+| ---------------------------- | -------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Join an economy           | Pass           | Pass, and the backup is saved to Files | Opens the economy's link instead of scanning it                                                                                                                            |
+| 2. Pay at a shop             | Pass           | Pass                                   | 1.25 TEST, to stay under the limit. Link instead of scan                                                                                                                   |
+| 3. Fund a road repair        | Pass           | Pass                                   | One elder, because the live economy has one. Two elders voting is in `govern.test.tsx`                                                                                     |
+| 4. Trade through a deal link | Pass, as taker | Pass, as taker                         | A script plays the other side. The app as maker was checked on 16 December                                                                                                 |
+| 5. Catch a rewritten history | Pass           | Pass                                   | The phone's memory is changed instead of the server, because a LOGOS server must be a public https host. On Android it needs a build made with `scripts/debuggable.gradle` |
+| 6. Move the economy          | **Not run**    | **Not run**                            | Needs an empty LOGOS server and its Magic login. The app's side is tested in `squash.test.ts`                                                                              |
 
-On iOS none has run yet: see item 1 under "For Evangeline".
+**How Maestro runs on iOS here.** Maestro starts its test runner through Xcode, and Xcode's debugger never attached to it, so the runner hung. That was with macOS 27.2 and Xcode 26.4; Xcode 27.3 has not been tried without the stand-in. `scripts/ios-runner/xcodebuild` starts the same runner with `simctl` instead, and `scripts/e2e.sh` uses it by itself. In journey 1, "Save to Files" and "Save" belong to iOS and are tapped by position, for an iPhone 17 Pro.
+
+**iOS 27.3 with Xcode 27.3.** Also on 17 December 2026: a clean release build, then journeys 1–5 twice on an iPhone 17 Pro simulator, erased before each run. All passed. Earlier that day journey 1 failed twice, because Files is slow to open and save the first time on a phone; the journey now waits for it. Journey 2 failed once, right after importing the key. The cause wasn't found, and it passed in the three runs after that. The table's iOS column is from iOS 26.4. Xcode 27 shows simulators in Device Hub (`open -a DeviceHub`) instead of the Simulator app.
 
 ## Bugs found by testing, and fixed
 
+- **On iOS the backup screen could spin forever.** It happened when someone tapped "Save to Files" and closed the share sheet before Files opened, because React Native's `Share` never answers then. All sharing on iOS now goes through `modules/share-sheet`, a small Swift module that always says whether the file was saved. `expo-sharing` always answers too, but not whether the file was saved, so it could have marked a lost backup as saved. Checked on iOS 27.3: closing early, closing without choosing, cancelling in Files, cancelling and then saving, and saving. Closing without choosing failed once on an overloaded Mac, then passed five times; the cause wasn't proven. The same five cases passed on an iPad Pro 13-inch simulator, where the sheet is a pop-up. Journeys 1–5 passed again afterwards.
+- **On Android the keyboard covered every sheet with a text field**, its button included, and the bottom of forms. Sheets and forms now stay above it.
 - **Release builds could not create a key.** Expo Router loads some routes before `_layout.tsx`, so the random source came too late. It now loads in `src/entry.ts`, before the router. frontend.md §1 says to import it first in `app/_layout.tsx`, which only works in development.
 - **Android release builds crashed at launch.** R8 removed a constructor that WorkManager needs. `app.json` has a rule to keep it.
 - **The app could say "Nothing left your wallet" when it had.** This happened if a server accepted a payment and went down before the app could check. Now only a clear refusal counts as not sent, and an uncertain trade is never forgotten.
 - The app could turn Light by itself while the share sheet was open, and the iOS status bar was dark on dark in release builds.
+- With very large text, the Contacts button ran off the screen and tab names broke in the middle. Both now wrap.
 
 ## Not tested
 
 - **Real phones.** Everything here ran on simulators and emulators.
 - The camera. Codes were opened as links.
-- Creating a key in the iOS *release* build. It launches, unlocks and shows the wallet, but nothing could tap it without Developer Mode. Creating one works in the iOS debug build and the Android release build.
 - Operator tools, checkpoints, squashes, archives and delegate keys against a live server. Tests cover the elder side with a simulated one.
 - A foldable or dual-screen device, and background claims (iOS simulators don't run them).
 - How long scrypt takes on a mid-range phone.
@@ -107,33 +135,59 @@ On iOS none has run yet: see item 1 under "For Evangeline".
 
 ## For Evangeline
 
-1. **Run `sudo DevToolsSecurity -enable`** if you want the Maestro journeys on iOS. Developer Mode is off on this Mac, and Xcode's UI testing won't start without it. Android doesn't need it.
-2. Run the phone checklist below. Test a **release** build too (`--configuration Release` on iOS, `--variant release` on Android): two bugs showed only there.
-   For journey 6, give me an empty LOGOS server with a Magic login, or run it yourself.
-3. Check the bundle id `io.ainiro.logoswallet` before the first store build.
-4. frontend.md §2.1 and CLAUDE.md still describe the old folder layout, and §1 the old place of the random-values import.
-5. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
+1. Run the phone checklist below.
+2. For journey 6, set up an empty LOGOS server and give its Magic login, or run it yourself.
+3. Check the bundle id `io.ainiro.logoswallet` before the first store build. Android builds are signed with a debug key, so they can't go to a store.
+4. A pending mint stops trades with that economy for as long as the vote is open. `scripts/test-vote.ts` lists and clears test proposals.
 
 ## Phone checklist
 
 ### Install
 
-iPhone, with a cable:
+Do the checklist on the **release** build: it is what people will get, and three bugs showed only there or only on Android. Use the development build when you want to change code and see it at once. Both have the same app id, so one replaces the other and keeps the wallet. Set a passcode and Face ID or a fingerprint on the phone first.
+
+Run everything in the project folder.
+
+#### Android
+
+The builds are in `builds/` on this Mac. That folder is not in git. They run on 64-bit ARM phones, which is nearly every phone since 2018.
+
+1. On the phone, turn on Developer options and USB debugging, and connect it with a cable.
+2. Check that it shows up: `adb devices`.
+3. Install the release build:
+
+   ```sh
+   adb install -r builds/logos-wallet-release.apk
+   ```
+
+For the development build:
 
 ```sh
-npx expo prebuild
-npx expo run:ios --device          # pick your phone; choose your Apple team in Xcode if it asks
+adb install -r builds/logos-wallet-development.apk
+adb reverse tcp:8081 tcp:8081
+npm start                          # then press a, or open the app
 ```
 
-On the phone, turn on Developer Mode (Settings → Privacy & Security) and trust your certificate (Settings → General → VPN & Device Management).
+#### iPhone
 
-Android, with USB debugging on:
+Apple lets only your own certificate sign an app for your phone, and this Mac has none yet. The app compiles for a real iPhone; only the signing is left.
 
-```sh
-npx expo run:android --device
-```
+1. Open Xcode → Settings → Accounts and add your Apple ID. A free one works, but the app then stops opening after 7 days.
+2. Run `open ios/LogosWallet.xcworkspace`. Select the LogosWallet project, then the LogosWallet target, then Signing & Capabilities. Tick "Automatically manage signing" and choose your team. If Xcode says the bundle id is taken, add something to the end of it here.
+3. Connect the iPhone. On it, turn on Developer Mode (Settings → Privacy & Security) and restart.
+4. Build and install the release build:
 
-Both need a passcode, and Face ID or a fingerprint set up. Use `npm start` afterwards to load the app again.
+   ```sh
+   npm run ios -- --device --configuration Release
+   ```
+
+5. If the phone says the developer isn't trusted, go to Settings → General → VPN & Device Management and trust your certificate.
+
+For the development build, leave out `--configuration Release`, and keep the phone on the same Wi-Fi as the Mac.
+
+The `npm run` scripts keep the Expo tools from loading the test keys in `.env.local`, so use them instead of calling `expo` yourself.
+
+Don't run `npx expo prebuild --clean` in between: it resets the team you chose. If `ios/` is missing, run `npx expo prebuild` and then `pod install` in `ios/`.
 
 ### Check on both phones
 
@@ -142,7 +196,7 @@ Both need a passcode, and Face ID or a fingerprint set up. Use `npm start` after
 - [ ] Add another fingerprint or face in the phone's settings, then send something. **The key must still work.**
 - [ ] Save a backup to Files or Drive, delete the app, install it again and restore. Time the wait after the passphrase: it should be under 3 seconds.
 - [ ] Cards, tab bar, sheets and toasts look like glass in Dark and in Light.
-- [ ] A sheet opens, follows your finger and closes.
+- [ ] A sheet opens, follows your finger and closes. With the keyboard open, its field and button stay in view (Settings → Contacts → +).
 - [ ] Scan an economy's code, a payment code and a deal code with the camera. The deal code is the dense one.
 - [ ] Leave the app for 5 minutes. It asks for you again.
 - [ ] Airplane mode: the banner shows, balances stay, and Send says why it can't.

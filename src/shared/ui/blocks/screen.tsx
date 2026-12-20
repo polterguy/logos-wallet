@@ -1,17 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useId, useState, type ReactElement, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { queryClient } from '@/shared/api/query-client';
 import { cn } from '@/shared/lib/cn';
 import { useLayout } from '@/shared/lib/layout';
 import { useChrome } from '@/shared/stores/chrome';
-import { IconButton } from './button';
-import { GlassBackdrop, GlassProvider } from './glass';
-import { Text } from './text';
-import { alpha, useTheme } from './theme';
+import { IconButton } from './action-button';
+import { GlassBackdrop, GlassProvider } from '@/shared/ui/glass';
+import { Text } from '@/shared/ui/text';
+import { alpha, useTheme } from '@/shared/ui/theme';
 
 export type ScreenProps = {
   title?: string;
@@ -117,7 +117,7 @@ export function Screen({
             </View>
           ) : null}
         </View>
-        <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <KeyboardAvoidingView className="flex-1" behavior="padding">
           <View className="flex-1">
             {scroll ? (
               <ScrollView

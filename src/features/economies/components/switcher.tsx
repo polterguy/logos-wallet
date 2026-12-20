@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useCurrentEconomy, useEconomies } from '@/shared/db/hooks';
 import { useEconomyStore } from '@/shared/stores/economy';
-import { Avatar, Button, Glass, Icon, ListCard, Pressable, Sheet, Text } from '@/shared/ui';
+import { NameAvatar, ActionButton, Glass, AppIcon, ListCard, Pressable, Sheet, Text } from '@/shared/ui';
 import { EconomyRow } from './economy-row';
 
 /** The economy switcher at the top of Wallet, Govern and Ledger. */
@@ -26,12 +26,12 @@ export function EconomySwitcher() {
           radius={999}
           className="min-h-10 flex-row items-center gap-2 py-1 pl-1.5 pr-3"
         >
-          <Avatar name={current.name} id={current.id} size="small" />
-          <Text variant="row" className="shrink">
+          <NameAvatar name={current.name} id={current.id} size="sm" />
+          <Text variant="strong" className="shrink">
             {current.name}
           </Text>
           <View className={`size-1.5 rounded-full ${current.status === 'ok' ? 'bg-accent' : 'bg-danger'}`} />
-          <Icon name="down" size={16} />
+          <AppIcon name="down" size={16} />
         </Glass>
       </Pressable>
       <Sheet open={open} onClose={() => setOpen(false)} title="Switch economy">
@@ -48,7 +48,7 @@ export function EconomySwitcher() {
             />
           ))}
         </ListCard>
-        <Button
+        <ActionButton
           label="Add an economy"
           icon="plus"
           variant="secondary"

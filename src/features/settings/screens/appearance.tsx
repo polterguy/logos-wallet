@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { cn } from '@/shared/lib/cn';
 import { usePreferences, type ThemeChoice } from '@/shared/stores/preferences';
-import { Glass, Grow, Icon, Pressable, Screen, SwitchRow, Text, type IconName } from '@/shared/ui';
+import { Glass, Grow, AppIcon, Pressable, Screen, SwitchRow, Text, type IconName } from '@/shared/ui';
 import { themeVariables } from '@/shared/ui/theme';
 
 const CHOICES: { value: ThemeChoice; label: string; icon: IconName }[] = [
@@ -49,7 +49,7 @@ export function AppearanceScreen() {
                     )}
                   </View>
                   <View className="flex-row flex-wrap items-center justify-center gap-1.5">
-                    <Icon name={c.icon} size={16} />
+                    <AppIcon name={c.icon} size={16} />
                     <Text variant="chip">{c.label}</Text>
                   </View>
                 </Glass>

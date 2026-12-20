@@ -1,30 +1,18 @@
 import { useState, type ReactNode } from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
-import { cn } from '@/shared/lib/cn';
+import { View, type TextInputProps } from 'react-native';
 import type { Currency } from '@/shared/lib/format';
-import { ChipPicker, Segmented } from '@/shared/ui/chip';
-import { Icon } from '@/shared/ui/icon';
+import { ChipPicker, TabPicker } from '@/shared/ui/blocks/pickers';
+import { AppIcon } from '@/shared/ui/blocks/app-icon';
 import { Pressable } from '@/shared/ui/pressable';
 import { Switch } from '@/shared/ui/switch';
 import { Text } from '@/shared/ui/text';
-import { useTheme } from '@/shared/ui/theme';
+import { Checkbox } from '@/shared/ui/checkbox';
+import { Input } from '@/shared/ui/input';
+import { Label } from '@/shared/ui/label';
+import { Textarea } from '@/shared/ui/textarea';
 import { Control, FormField, useField, type FieldProps } from './form-field';
 
 const asText = (v: unknown) => (typeof v === 'string' ? v : '');
-
-/** The bare text box, themed. */
-export function Input({ className, ...rest }: TextInputProps) {
-  const { colors } = useTheme();
-  return (
-    <TextInput
-      className={cn('min-h-10 shrink grow basis-10 py-2 font-inter text-field text-ink', className)}
-      placeholderTextColor={colors.ink3}
-      selectionColor={colors.accent}
-      autoCorrect={false}
-      {...rest}
-    />
-  );
-}
 
 type TextProps = FieldProps &
   Pick<
@@ -78,7 +66,7 @@ export function FormInput({
             hitSlop={12}
             onPress={() => setHidden(!hidden)}
           >
-            <Icon name={hidden ? 'eye' : 'eye-off'} size={18} color="ink3" />
+            <AppIcon name={hidden ? 'eye' : 'eye-off'} size={18} color="ink3" />
           </Pressable>
         ) : null}
         {right}
@@ -130,7 +118,7 @@ export function FormAmount({
           style={{ fontVariant: ['tabular-nums'] }}
         />
         {right ?? (
-          <Text tone="ink3" variant={big ? 'heading' : 'body'} className="font-inter">
+          <Text tone="ink3" variant={big ? 'heading' : 'default'} className="font-inter">
             {currency.symbol}
           </Text>
         )}
@@ -151,7 +139,7 @@ export function FormTextarea({
   return (
     <FormField {...field} error={f.error} counter={`${value.length} / ${max}`}>
       <Control error={!!f.error} changed={f.changed} focused={focused} className="items-start">
-        <Input
+        <Textarea
           testID={`field-${name}`}
           accessibilityLabel={field.label}
           value={value}
@@ -162,13 +150,10 @@ export function FormTextarea({
             f.onBlur();
           }}
           editable={!f.disabled}
-          multiline
           maxLength={max}
           autoCapitalize="sentences"
           autoCorrect
           placeholder={placeholder}
-          className="min-h-20"
-          textAlignVertical="top"
         />
       </Control>
     </FormField>
@@ -180,7 +165,7 @@ export function FormSegmented({ name, options, ...field }: FieldProps & Options)
   const f = useField(name);
   return (
     <FormField {...field} error={f.error}>
-      <Segmented options={options} value={asText(f.value)} onChange={f.onChange} label={field.label} />
+      <TabPicker options={options} value={asText(f.value)} onChange={f.onChange} label={field.label} />
     </FormField>
   );
 }
@@ -198,10 +183,15 @@ export function FormSwitch({ name, label, helper }: Pick<FieldProps, 'name' | 'l
   return (
     <View className="flex-row items-center gap-3">
       <View className="shrink grow gap-0.5">
-        <Text variant="row">{label}</Text>
+        <Text variant="strong">{label}</Text>
         {helper ? <Text variant="sub">{helper}</Text> : null}
       </View>
-      <Switch value={f.value === true} onChange={f.onChange} label={label} disabled={f.disabled} />
+      <Switch
+        checked={f.value === true}
+        onCheckedChange={f.onChange}
+        accessibilityLabel={label}
+        disabled={f.disabled}
+      />
     </View>
   );
 }
@@ -211,27 +201,24 @@ export function FormCheckbox({ name, label }: Pick<FieldProps, 'name' | 'label'>
   const on = f.value === true;
   return (
     <View className="gap-1">
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={label}
-        accessibilityState={{ checked: on }}
-        onPress={() => f.onChange(!on)}
-        testID={`field-${name}`}
-      >
-        <View className="min-h-touch flex-row items-center gap-3">
-          <View
-            className={cn(
-              'size-6 items-center justify-center rounded-md border',
-              on ? 'border-accent bg-accent' : 'border-ink3',
-            )}
+      <View className="min-h-touch flex-row items-center gap-3">
+        <Checkbox
+          checked={on}
+          onCheckedChange={f.onChange}
+          disabled={f.disabled}
+          accessibilityLabel={label}
+          testID={`field-${name}`}
+        />
+        <View className="shrink">
+          <Label
+            className="font-inter text-sub text-foreground"
+            accessible={false}
+            onPress={() => f.onChange(!on)}
           >
-            {on ? <Icon name="check" size={16} color="accent-ink" strokeWidth={2.5} /> : null}
-          </View>
-          <Text variant="sub" className="shrink text-ink">
             {label}
-          </Text>
+          </Label>
         </View>
-      </Pressable>
+      </View>
       {f.error ? (
         <Text variant="small" tone="danger">
           {f.error}

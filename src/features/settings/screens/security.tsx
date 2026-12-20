@@ -4,7 +4,7 @@ import { errorText } from '@/shared/api/errors';
 import { biometricName, changeFaceId, faceIdOn } from '@/shared/keys';
 import { useSession } from '@/shared/stores/session';
 import { useToast } from '@/shared/stores/toast';
-import { Button, Glass, ListCard, Notice, Row, Screen, SwitchRow, Text } from '@/shared/ui';
+import { ActionButton, Glass, ListCard, Notice, Row, Screen, SwitchRow, Text } from '@/shared/ui';
 
 export function SecurityScreen() {
   const name =
@@ -57,7 +57,7 @@ export function SecurityScreen() {
           subtitle="Your key stays. It is not tied to the ones registered today"
         />
       </ListCard>
-      <Button
+      <ActionButton
         icon="lock"
         label="Lock the app now"
         variant="secondary"

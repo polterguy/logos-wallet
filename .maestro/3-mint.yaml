@@ -16,7 +16,7 @@ name: 3 Fund a road repair
 - tapOn:
     id: 'field-amount'
 - inputText: '1'
-- hideKeyboard
+- tapOn: 'New proposal'
 - tapOn:
     id: 'field-recipient'
 # The field closes its own keyboard once it holds a whole key.
@@ -27,7 +27,7 @@ name: 3 Fund a road repair
 - tapOn:
     id: 'field-reason'
 - inputText: 'Road repair'
-- hideKeyboard
+- tapOn: 'New proposal'
 - tapOn: 'Sign and propose'
 - tapOn:
     id: 'confirm-sign'
@@ -45,5 +45,5 @@ name: 3 Fund a road repair
 - runFlow: parts/unlock.yaml
 - tapOn: 'Executed'
 - extendedWaitUntil:
-    visible: '1 yes · 0 no · executed'
+    visible: '.*1 yes · 0 no · executed.*'
     timeout: 30000

@@ -6,7 +6,7 @@ import { errorText } from '@/shared/api/errors';
 import { FormInput } from '@/shared/forms';
 import { withXp } from '@/shared/lib/progress';
 import { useToast } from '@/shared/stores/toast';
-import { Button, Card, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
+import { ActionButton, Card, ListCard, Notice, Row, Screen, Text } from '@/shared/ui';
 import { useSaveBackup } from '../queries/onboarding';
 import { newPassphraseSchema, strengthHint, type NewPassphrase } from '../schemas/onboarding';
 
@@ -40,16 +40,16 @@ export function BackupScreen({ onboarding = true }: { onboarding?: boolean }) {
       back
       footer={
         saved ? (
-          <Button label={onboarding ? 'Continue to my wallet' : 'Back to settings'} onPress={next} />
+          <ActionButton label={onboarding ? 'Continue to my wallet' : 'Back to settings'} onPress={next} />
         ) : (
           <>
-            <Button
+            <ActionButton
               icon="dl"
               label="Save encrypted backup"
               loading={form.formState.isSubmitting}
               onPress={() => void submit()}
             />
-            {onboarding ? <Button label="Later" variant="ghost" onPress={next} /> : null}
+            {onboarding ? <ActionButton label="Later" variant="ghost" onPress={next} /> : null}
           </>
         )
       }

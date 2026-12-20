@@ -7,10 +7,10 @@ import { formatRate, plural, signedPercent } from '@/shared/lib/format';
 import { now } from '@/shared/lib/time';
 import { displayRate, syncAll, usePairs, verifiedState, walletIn, type PairSummary } from '@/shared/sync';
 import {
-  Avatar,
-  Button,
+  NameAvatar,
+  ActionButton,
   Card,
-  ChangeChip,
+  ChangeBadge,
   ChipPicker,
   EmptyState,
   IconButton,
@@ -21,7 +21,7 @@ import {
   Stat,
   Text,
 } from '@/shared/ui';
-import { Sparkline } from '@/shared/ui/charts';
+import { Sparkline } from '@/shared/ui/blocks/charts';
 
 type Tab = 'yours' | 'all' | 'movers';
 const TABS: { value: Tab; label: string }[] = [
@@ -79,7 +79,9 @@ export function MarketsScreen({
         <EmptyState
           icon="swap"
           title="Trading needs two economies"
-          action={<Button label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />}
+          action={
+            <ActionButton label="Add an economy" icon="plus" onPress={() => router.push('/economies/add')} />
+          }
         >
           Join a second economy and you can swap one currency for the other, with no exchange in the middle.
         </EmptyState>
@@ -139,9 +141,9 @@ function PairRow({ pair: p, onPress }: { pair: PairSummary; onPress: () => void 
       accessibilityLabel={`${p.a.symbol} for ${p.b.symbol}. ${p.rate ? `1 ${p.a.symbol} is ${formatRate(p.rate)} ${p.b.symbol}` : 'No trades yet'}, from ${plural(p.trades.length, 'trade')} by ${plural(p.wallets, 'wallet')}`}
       left={
         <View className="flex-row">
-          <Avatar name={p.a.name} id={p.a.id} size="small" />
+          <NameAvatar name={p.a.name} id={p.a.id} size="sm" />
           <View className="-ml-2.5 mt-2.5">
-            <Avatar name={p.b.name} id={p.b.id} size="small" />
+            <NameAvatar name={p.b.name} id={p.b.id} size="sm" />
           </View>
         </View>
       }
@@ -156,7 +158,7 @@ function PairRow({ pair: p, onPress }: { pair: PairSummary; onPress: () => void 
           {points.length > 1 ? <Sparkline points={points} /> : null}
           <View className="items-end gap-1">
             <Text variant="mono-lg">{p.rate ? formatRate(p.rate) : '—'}</Text>
-            {p.change === undefined ? null : <ChangeChip value={p.change} text={signedPercent(p.change)} />}
+            {p.change === undefined ? null : <ChangeBadge value={p.change} text={signedPercent(p.change)} />}
           </View>
         </View>
       }

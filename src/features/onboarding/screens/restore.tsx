@@ -8,7 +8,18 @@ import { FormInput } from '@/shared/forms';
 import { BackupError } from '@/shared/keys';
 import { fingerprint, plural } from '@/shared/lib/format';
 import { useToast } from '@/shared/stores/toast';
-import { Avatar, Button, Card, Icon, LinkButton, ListCard, Row, Screen, Sheet, Text } from '@/shared/ui';
+import {
+  NameAvatar,
+  ActionButton,
+  Card,
+  AppIcon,
+  LinkButton,
+  ListCard,
+  Row,
+  Screen,
+  Sheet,
+  Text,
+} from '@/shared/ui';
 import { useImportKey, usePickBackup, useRestore } from '../queries/onboarding';
 import { importKeySchema, restoreSchema } from '../schemas/onboarding';
 
@@ -43,33 +54,38 @@ export function RestoreScreen() {
     }
   });
 
-  const done = <Icon name="check" size={18} color="accent" />;
+  const done = <AppIcon name="check" size={18} color="accent" />;
   return (
     <Screen
       title="Restore from a backup"
       back
       footer={
         ready ? (
-          <Button label="Open my wallet" onPress={() => router.dismissTo('/wallet')} />
+          <ActionButton label="Open my wallet" onPress={() => router.dismissTo('/wallet')} />
         ) : file ? (
-          <Button
+          <ActionButton
             label={progress ?? 'Restore my wallet'}
             loading={form.formState.isSubmitting}
             onPress={() => void submit()}
           />
         ) : (
-          <Button label="Choose the backup file" icon="file" loading={pick.isPending} onPress={choose} />
+          <ActionButton
+            label="Choose the backup file"
+            icon="file"
+            loading={pick.isPending}
+            onPress={choose}
+          />
         )
       }
     >
       {file ? (
         <Card className="flex-row flex-wrap items-center gap-3">
-          <Avatar icon="file" tone="accent" />
+          <NameAvatar icon="file" tone="accent" />
           <View className="shrink grow basis-32">
-            <Text variant="row">{file.name}</Text>
+            <Text variant="strong">{file.name}</Text>
             <Text variant="small">{`${Math.max(1, Math.round(file.size / 1024))} KB`}</Text>
           </View>
-          {ready ? null : <Button size="small" variant="secondary" label="Change" onPress={choose} />}
+          {ready ? null : <ActionButton size="sm" variant="secondary" label="Change" onPress={choose} />}
         </Card>
       ) : (
         <Text tone="ink2">
@@ -87,14 +103,14 @@ export function RestoreScreen() {
           <Text variant="overline">Found in this backup</Text>
           <ListCard>
             <Row
-              left={<Avatar icon="key" tone="accent" />}
+              left={<NameAvatar icon="key" tone="accent" />}
               title="Your key"
               subtitle={`Fingerprint ${fingerprint(found.publicKey)}${found.economies.length ? ` · ${plural(found.economies.length, 'economy', 'economies')}` : ''}`}
               right={done}
             />
             {found.delegates.length ? (
               <Row
-                left={<Avatar icon="shield" tone="info" />}
+                left={<NameAvatar icon="shield" tone="info" />}
                 title={
                   found.delegates.length === 1 ? 'Delegate key' : `${found.delegates.length} delegate keys`
                 }
@@ -104,7 +120,7 @@ export function RestoreScreen() {
             ) : null}
             {found.secrets.length ? (
               <Row
-                left={<Avatar icon="swap" tone="warn" />}
+                left={<NameAvatar icon="swap" tone="warn" />}
                 title={plural(found.secrets.length, 'open trade')}
                 subtitle="Secret kept, so it can still be claimed"
                 right={done}
@@ -112,7 +128,7 @@ export function RestoreScreen() {
             ) : null}
             {found.contacts ? (
               <Row
-                left={<Avatar icon="users" tone="info" />}
+                left={<NameAvatar icon="users" tone="info" />}
                 title={plural(found.contacts, 'contact')}
                 right={done}
               />
@@ -170,7 +186,7 @@ function ImportKeySheet({
       <FormProvider {...form}>
         <FormInput name="key" label="Private key" required password mono />
       </FormProvider>
-      <Button label="Import key" loading={form.formState.isSubmitting} onPress={() => void submit()} />
+      <ActionButton label="Import key" loading={form.formState.isSubmitting} onPress={() => void submit()} />
     </Sheet>
   );
 }

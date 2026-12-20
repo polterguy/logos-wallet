@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AppState, View } from 'react-native';
 import { biometricName, hasMainKey, unlock } from '@/shared/keys';
 import { useSession } from '@/shared/stores/session';
-import { Button } from './button';
-import { Icon } from './icon';
+import { ActionButton } from './action-button';
+import { AppIcon } from './app-icon';
 import { Logo } from './logo';
-import { Text } from './text';
+import { Text } from '@/shared/ui/text';
 
 const AWAY_MS = 5 * 60_000;
 
@@ -62,7 +62,7 @@ export function LockGate({ children }: { children: ReactNode }) {
           <Logo large />
           <Text variant="title">Logos</Text>
           {failed ? (
-            <Button
+            <ActionButton
               icon="finger"
               label="Unlock"
               onPress={() => {
@@ -72,7 +72,7 @@ export function LockGate({ children }: { children: ReactNode }) {
             />
           ) : (
             <View className="flex-row items-center gap-2">
-              <Icon name="refresh" size={16} color="accent" />
+              <AppIcon name="refresh" size={16} color="accent" />
               <Text variant="sub">{`Unlocking with ${name}`}</Text>
             </View>
           )}

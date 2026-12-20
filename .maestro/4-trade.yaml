@@ -18,7 +18,10 @@ name: 4 Trade through a deal link
       SERVER: ${SERVER_B}
       NAME: 'Evangeline Test Economy B'
 - tapOn: 'Open Evangeline Test Economy B'
-- openLink: ${DEAL}
+- runFlow:
+    file: parts/open-link.yaml
+    env:
+      LINK: ${DEAL}
 - extendedWaitUntil:
     visible: 'All checks passed'
     timeout: 40000
@@ -27,8 +30,9 @@ name: 4 Trade through a deal link
     id: 'confirm-sign'
 - runFlow: parts/unlock.yaml
 - extendedWaitUntil:
-    visible: 'Claim relays'
-    timeout: 40000
+    # The other side may claim before this screen is looked at.
+    visible: 'Claim relays|Trade complete'
+    timeout: 60000
 - extendedWaitUntil:
     visible: 'Trade complete'
     timeout: 120000

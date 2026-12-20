@@ -9,7 +9,18 @@ import { shortDay } from '@/shared/lib/time';
 import { usePreferences } from '@/shared/stores/preferences';
 import { useSession } from '@/shared/stores/session';
 import { useToast } from '@/shared/stores/toast';
-import { Avatar, Button, Glass, Icon, ListCard, Row, Screen, Sheet, SwitchRow, Text } from '@/shared/ui';
+import {
+  NameAvatar,
+  ActionButton,
+  Glass,
+  AppIcon,
+  ListCard,
+  Row,
+  Screen,
+  Sheet,
+  SwitchRow,
+  Text,
+} from '@/shared/ui';
 
 const NOTIFY = [
   { key: 'votes', title: 'Votes waiting for you', subtitle: 'When a proposal needs your yes or no' },
@@ -31,7 +42,7 @@ export function SettingsScreen() {
     <Screen title="Settings">
       <ListCard>
         <Row
-          left={<Avatar name={who} tone="accent" />}
+          left={<NameAvatar name={who} tone="accent" />}
           title={who}
           subtitle={`Level ${level.level} · ${level.name} · ${plural(economies.length, 'economy', 'economies')} · ${backup.savedAt ? `backup saved ${shortDay(backup.savedAt)}` : 'no backup yet'}`}
           onPress={() => router.push('/wallet/profile')}
@@ -115,7 +126,7 @@ export function SettingsScreen() {
           These show inside the app. LOGOS servers don’t send messages to phones, so nothing arrives while the
           app is closed.
         </Text>
-        <Button
+        <ActionButton
           label="Done"
           onPress={() => {
             setSheet(undefined);
@@ -128,10 +139,10 @@ export function SettingsScreen() {
           {economies.map((e) => (
             <Row
               key={e.id}
-              left={<Avatar name={e.name} id={e.id} />}
+              left={<NameAvatar name={e.name} id={e.id} />}
               title={e.symbol}
               subtitle={e.name}
-              right={e.id === home?.id ? <Icon name="check" size={18} color="accent" /> : undefined}
+              right={e.id === home?.id ? <AppIcon name="check" size={18} color="accent" /> : undefined}
               onPress={() => {
                 update({ valueIn: e.id });
                 setSheet(undefined);

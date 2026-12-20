@@ -22,3 +22,6 @@ coverage/
 npm-debug.*
 *.tsbuildinfo
 .DS_Store
+
+# local test builds
+/builds/

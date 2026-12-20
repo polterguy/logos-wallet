@@ -8,7 +8,6 @@ appId: io.ainiro.logoswallet
 - tapOn:
     id: 'field-key'
 - inputText: ${KEY}
-- hideKeyboard
 - tapOn: 'Import key'
 - runFlow: unlock.yaml
 - tapOn: 'Open my wallet'

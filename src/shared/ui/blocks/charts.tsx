@@ -2,7 +2,7 @@ import { Canvas, Circle, Line as SkLine, Path, Rect, Skia, vec } from '@shopify/
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { CartesianChart, Line } from 'victory-native';
-import { alpha, useTheme } from './theme';
+import { alpha, useTheme } from '@/shared/ui/theme';
 
 export type Point = { x: number; y: number };
 export type Direction = 'up' | 'down' | 'accent';

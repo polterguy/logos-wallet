@@ -1,6 +1,6 @@
 import { errorText } from '@/shared/api/errors';
 import { useToast } from '@/shared/stores/toast';
-import { Button, Sheet, Text } from '@/shared/ui';
+import { ActionButton, Sheet, Text } from '@/shared/ui';
 
 type Props = {
   open: boolean;
@@ -19,9 +19,9 @@ export function ConfirmSheet({ open, onClose, title, text, action, danger, busy,
   return (
     <Sheet open={open} onClose={onClose} title={title}>
       <Text tone="ink2">{text}</Text>
-      <Button
+      <ActionButton
         label={action}
-        variant={danger ? 'danger' : 'primary'}
+        variant={danger ? 'destructive' : 'default'}
         loading={busy}
         onPress={() =>
           void run().then(
@@ -33,7 +33,7 @@ export function ConfirmSheet({ open, onClose, title, text, action, danger, busy,
           )
         }
       />
-      <Button label="Cancel" variant="secondary" disabled={busy} onPress={onClose} />
+      <ActionButton label="Cancel" variant="secondary" disabled={busy} onPress={onClose} />
     </Sheet>
   );
 }

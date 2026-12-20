@@ -5,7 +5,7 @@ import { hostOf, shortHash } from '@/shared/lib/format';
 import { dateTime } from '@/shared/lib/time';
 import { useSession } from '@/shared/stores/session';
 import { useToast } from '@/shared/stores/toast';
-import { Button, Card, Screen, Text } from '@/shared/ui';
+import { ActionButton, Card, Screen, Text } from '@/shared/ui';
 import { ConfirmSheet } from '../components/confirm-sheet';
 import {
   shareBackup,
@@ -37,9 +37,9 @@ export function BackupsScreen() {
         {b?.stateHash ? <Text variant="mono-sm">{`state ${shortHash(b.stateHash)}`}</Text> : null}
         <View className="flex-row flex-wrap gap-2">
           {b ? (
-            <Button
+            <ActionButton
               grow
-              size="small"
+              size="sm"
               variant="secondary"
               icon="dl"
               label="Save"
@@ -48,9 +48,9 @@ export function BackupsScreen() {
               }
             />
           ) : null}
-          <Button
+          <ActionButton
             grow
-            size="small"
+            size="sm"
             variant="secondary"
             icon="refresh"
             label="Take now"
@@ -68,7 +68,7 @@ export function BackupsScreen() {
       <Card>
         <Text variant="heading">Verify a backup file</Text>
         <Text variant="sub">Replays every entry in a scratch database and changes nothing.</Text>
-        <Button
+        <ActionButton
           variant="secondary"
           icon="file"
           label="Choose file"
@@ -87,7 +87,7 @@ export function BackupsScreen() {
           Only on a server with no economy yet. Every entry and signature is checked before anything is
           installed.
         </Text>
-        <Button
+        <ActionButton
           variant="secondary"
           icon="file"
           label={info ? 'This server already has an economy' : 'Restore from a file'}

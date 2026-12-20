@@ -8,7 +8,7 @@ import { money } from '@/shared/lib/format';
 import { useEconomyStore } from '@/shared/stores/economy';
 import { useToast } from '@/shared/stores/toast';
 import {
-  Button,
+  ActionButton,
   EmptyState,
   goBack,
   Notice,
@@ -47,7 +47,7 @@ export function ReviewScreen({ to, economyId, amount }: { to: string; economyId:
       <Screen
         title="Review and sign"
         back
-        footer={<Button label="Back" variant="secondary" onPress={goBack} />}
+        footer={<ActionButton label="Back" variant="secondary" onPress={goBack} />}
       >
         <EmptyState icon="alert" title={own ? 'That’s your own code' : 'You haven’t joined this economy'}>
           {own
@@ -82,7 +82,7 @@ export function ReviewScreen({ to, economyId, amount }: { to: string; economyId:
       back
       footer={
         <>
-          <Button
+          <ActionButton
             icon="finger"
             label={label}
             disabled={!ready}
@@ -90,7 +90,7 @@ export function ReviewScreen({ to, economyId, amount }: { to: string; economyId:
             onPress={() => void confirm()}
             testID="confirm-sign"
           />
-          <Button label="Cancel" variant="secondary" disabled={busy} onPress={goBack} />
+          <ActionButton label="Cancel" variant="secondary" disabled={busy} onPress={goBack} />
         </>
       }
     >

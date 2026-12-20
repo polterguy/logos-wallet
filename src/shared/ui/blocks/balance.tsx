@@ -4,8 +4,8 @@ import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { cn } from '@/shared/lib/cn';
 import { useLessMotion } from '@/shared/lib/motion';
 import { usePreferences } from '@/shared/stores/preferences';
-import { Pressable } from './pressable';
-import { Text, type TextProps } from './text';
+import { Pressable } from '@/shared/ui/pressable';
+import { Text, type TextProps } from '@/shared/ui/text';
 
 /** Hides amounts when the person asked for that; a tap shows this one. */
 export function useHidden() {

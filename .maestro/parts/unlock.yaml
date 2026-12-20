@@ -1,18 +1,30 @@
-# Answers the phone's own prompt with the PIN, when one shows. One action can ask twice: to read, then to save.
+# Answers the phone's own prompt, when one shows. One action can ask twice: to read, then to save.
+# Android wants the PIN. On an iOS simulator scripts/e2e.sh keeps sending a matching face, so only the first-time
+# permission question is left.
 appId: io.ainiro.logoswallet
 ---
-- extendedWaitUntil:
-    visible:
-      id: 'com.android.systemui:id/lockPassword'
-    timeout: 10000
-    optional: true
-- repeat:
-    times: 3
-    while:
-      visible:
-        id: 'com.android.systemui:id/lockPassword'
+- runFlow:
+    when:
+      platform: Android
     commands:
-      - inputText: ${PIN}
-      - pressKey: Enter
-      - waitForAnimationToEnd:
-          timeout: 4000
+      - extendedWaitUntil:
+          visible:
+            id: 'com.android.systemui:id/lockPassword'
+          timeout: 10000
+          optional: true
+      - repeat:
+          times: 3
+          while:
+            visible:
+              id: 'com.android.systemui:id/lockPassword'
+          commands:
+            - inputText: ${PIN}
+            - pressKey: Enter
+            - waitForAnimationToEnd:
+                timeout: 4000
+- runFlow:
+    when:
+      platform: iOS
+      visible: '.*(use|allow).*Face ID.*'
+    commands:
+      - tapOn: '^(Allow|OK)$'

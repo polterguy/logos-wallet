@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet, View, type ViewProps } from 'react-native';
 import { cn } from '@/shared/lib/cn';
-import { alpha, useTheme, type ColorToken } from './theme';
+import { alpha, useTheme, type ColorToken } from '@/shared/ui/theme';
 
 /** The only file that knows the glass library (frontend.md 11.1). */
 export type GlassVariant = 'card' | 'bar' | 'sheet' | 'control';
@@ -41,6 +41,40 @@ function useReduceTransparency() {
   return reduced;
 }
 
+/** The glass itself, behind a component's own content. Give the same radius to the component. */
+export function GlassFill({
+  variant = 'card',
+  radius = RADIUS[variant],
+  tint,
+  backdropId,
+}: Pick<GlassProps, 'variant' | 'radius' | 'tint' | 'backdropId'>) {
+  const solid = useReduceTransparency();
+  const { colors, scheme } = useTheme();
+  const shape = [StyleSheet.absoluteFill, { borderRadius: radius }, styles.clip];
+  if (solid) return <View pointerEvents="none" className="bg-card" style={shape} />;
+  return (
+    <View pointerEvents="none" style={shape}>
+      <LibraryGlass
+        style={StyleSheet.absoluteFill}
+        radius={radius}
+        intensity={BLUR[variant]}
+        tint={tint ? colors[tint] : undefined}
+        highlight={scheme === 'dark' ? 0.5 : 0.8}
+        tone={scheme}
+        backdropId={backdropId}
+      />
+      <View className={cn('absolute inset-0', FILL[variant])} />
+      <LinearGradient
+        colors={[alpha('#FFFFFF', 0.05), alpha('#FFFFFF', 0)]}
+        locations={[0, 0.45]}
+        {...EDGES}
+        style={StyleSheet.absoluteFill}
+      />
+      <View className="absolute inset-x-0 top-0 h-px bg-glass-hi" />
+    </View>
+  );
+}
+
 export function Glass({
   variant = 'card',
   radius = RADIUS[variant],
@@ -51,38 +85,13 @@ export function Glass({
   children,
   ...rest
 }: GlassProps) {
-  const solid = useReduceTransparency();
-  const { colors, scheme } = useTheme();
-  const shape = { borderRadius: radius };
-
-  if (solid) {
-    return (
-      <View className={cn('border border-glass-edge bg-card', className)} style={[shape, style]} {...rest}>
-        {children}
-      </View>
-    );
-  }
   return (
-    <View className={cn('border border-glass-edge', className)} style={[shape, style]} {...rest}>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, shape, styles.clip]}>
-        <LibraryGlass
-          style={StyleSheet.absoluteFill}
-          radius={radius}
-          intensity={BLUR[variant]}
-          tint={tint ? colors[tint] : undefined}
-          highlight={scheme === 'dark' ? 0.5 : 0.8}
-          tone={scheme}
-          backdropId={backdropId}
-        />
-        <View className={cn('absolute inset-0', FILL[variant])} />
-        <LinearGradient
-          colors={[alpha('#FFFFFF', 0.05), alpha('#FFFFFF', 0)]}
-          locations={[0, 0.45]}
-          {...EDGES}
-          style={StyleSheet.absoluteFill}
-        />
-        <View className="absolute inset-x-0 top-0 h-px bg-glass-hi" />
-      </View>
+    <View
+      className={cn('border border-border', className)}
+      style={[{ borderRadius: radius }, style]}
+      {...rest}
+    >
+      <GlassFill variant={variant} radius={radius} tint={tint} backdropId={backdropId} />
       {children}
     </View>
   );
