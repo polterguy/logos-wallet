@@ -1,13 +1,14 @@
 import {
   applyEntry,
   LedgerError,
+  ZERO_HASH,
   stateHash,
   UnsupportedEntryError,
   type EconomyState,
   type LedgerEntry,
 } from '@/core';
 import { LogosError } from '@/shared/api/errors';
-import { logos, type EconomyInfo } from '@/shared/api/logos';
+import { logos, type CheckpointDetail, type EconomyInfo } from '@/shared/api/logos';
 import { transaction } from '@/shared/db/database';
 import {
   getEconomy,
@@ -21,9 +22,11 @@ import {
   type EconomyRow,
 } from '@/shared/db/economies';
 import { queryClient } from '@/shared/api/query-client';
+import { isOpen, listTrades } from '@/shared/db/trades';
+import { useEconomyStore } from '@/shared/stores/economy';
 import { hostOf } from '@/shared/lib/format';
 import { now } from '@/shared/lib/time';
-import { stateFromCheckpoint } from './checkpoints';
+import { readCheckpoint, stateFromCheckpoint } from './checkpoints';
 import { homeFrom, parseGenesis } from './home';
 import { packState, unpackState } from './snapshot';
 
@@ -234,6 +237,12 @@ async function follow(
         `The server deleted history up to entry ${info.compacted_to} but shows no checkpoint for it.`,
       );
     const detail = await logos.checkpoint(server, squashed.id);
+    if (start) {
+      const broken = await extendsAccepted(id, server, detail, start, trustedFrom).catch((e: unknown) =>
+        e instanceof LogosError ? `The checkpoint chain could not be checked: ${e.message}` : String(e),
+      );
+      if (broken) alert(broken, { entry: info.compacted_to });
+    }
     try {
       state = stateFromCheckpoint(detail, kept, state as unknown as EconomyState);
     } catch (e) {
@@ -243,7 +252,8 @@ async function follow(
     }
     for (const e of kept) if (BigInt(e.sequence) > headSeq && !entries.includes(e)) entries.push(e);
     after = BigInt(info.compacted_to);
-    from = `checkpoint:${info.compacted_to}`;
+    // The hash too: the next checkpoint must chain back to exactly this one.
+    from = `checkpoint:${info.compacted_to}:${(state as EconomyState).head.hash}`;
   }
 
   for (;;) {
@@ -295,6 +305,47 @@ async function follow(
     });
   report({ stage: 'done' });
   return { state: done, entries, server, trustedFrom: from, info };
+}
+
+/**
+ * SPEC 5: a client MUST refuse a checkpoint that does not extend the chain it accepted. Follows `previous` back to the
+ * first checkpoint at or below the head this phone accepted, which must name the same entry. Ids are hashes of their
+ * payloads, so the server can't invent the chain. Returns why it fails, or nothing.
+ */
+async function extendsAccepted(
+  id: string,
+  server: string,
+  top: CheckpointDetail,
+  start: EconomyState,
+  trustedFrom: string,
+): Promise<string | undefined> {
+  const [, trustedSeq, trustedHash] = trustedFrom.split(':');
+  const floor = trustedSeq === undefined ? -1n : BigInt(trustedSeq);
+  let c = readCheckpoint(top.id, top.payload).fields;
+  for (let hops = 0; hops < 1000; hops++) {
+    if (c.economy !== id) return 'The checkpoint chain belongs to another economy.';
+    const seq = BigInt(c.sequence);
+    if (seq <= start.head.sequence) {
+      if (seq < floor)
+        return `The checkpoint chain skips the checkpoint at entry ${trustedSeq} that you accepted.`;
+      const ours =
+        seq === start.head.sequence
+          ? start.head.hash
+          : seq === floor && trustedHash
+            ? trustedHash
+            : getEntry(id, Number(seq))?.hash;
+      if (ours !== c.ledger_hash)
+        return `The checkpoint chain doesn't pass through entry ${c.sequence} as you accepted it.`;
+      return undefined;
+    }
+    if (c.previous === ZERO_HASH)
+      return floor >= 0n
+        ? `The checkpoint chain doesn't include the checkpoint at entry ${trustedSeq} that you accepted.`
+        : undefined;
+    const previous = c.previous;
+    c = readCheckpoint(previous, (await logos.checkpoint(server, previous)).payload).fields;
+  }
+  return 'The checkpoint chain is too long to check.';
 }
 
 async function pages(server: string, after: bigint, upTo: bigint): Promise<LedgerEntry[]> {
@@ -458,9 +509,17 @@ export async function fullCheck(id: string, onProgress?: (p: SyncProgress) => vo
   }
 }
 
+/**
+ * Removes an economy and what this phone verified of it. Keys stay, so adding it again brings the wallet back. Refused
+ * while a trade still runs through it: the trade needs that ledger to claim or refund.
+ */
 export function leaveEconomy(id: string) {
+  if (listTrades().some((t) => isOpen(t) && (t.my_economy === id || t.their_economy === id)))
+    throw new Error('A trade in this economy is still open. Wait until it ends, then remove it.');
   transaction(() => removeEconomy(id));
   states.delete(id);
+  const { selected, select } = useEconomyStore.getState();
+  if (selected === id) select(null);
   refresh(id);
 }
 

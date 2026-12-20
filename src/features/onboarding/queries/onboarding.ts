@@ -15,7 +15,7 @@ import {
   restoreBackup,
 } from '@/shared/keys';
 import { earn } from '@/shared/lib/progress';
-import { shareFile } from '@/shared/lib/share';
+import { saveFile } from '@/shared/lib/share';
 import { finishRestore, rememberRestored } from '@/shared/sync';
 
 export const useBiometricName = () =>
@@ -39,7 +39,7 @@ export const useSaveBackup = () =>
   useMutation({
     mutationFn: async (passphrase: string) => {
       const file = await createBackup(passphrase);
-      if (!file || !(await shareFile(file.uri, file.name))) return { saved: false, xp: 0 };
+      if (!file || !(await saveFile(file.uri, file.name))) return { saved: false, xp: 0 };
       markBackupSaved();
       return { saved: true, xp: earn('backed-up') };
     },
@@ -47,7 +47,7 @@ export const useSaveBackup = () =>
 
 export const shareCurrentBackup = async () => {
   const file = backupFile();
-  if (!file || !(await shareFile(file.uri, file.name))) return false;
+  if (!file || !(await saveFile(file.uri, file.name))) return false;
   markBackupSaved();
   return true;
 };

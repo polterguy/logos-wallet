@@ -1,5 +1,6 @@
 import { canonical, sha256 } from './canonical';
 import { verify } from './keys';
+import * as build from './payloads';
 import { MAX_SUPPLY, isAmount, vote as votePayload } from './payloads';
 
 export const ZERO_HASH = '0'.repeat(64);
@@ -120,6 +121,7 @@ export function applyEntry(s: EconomyState | undefined, e: LedgerEntry): Economy
     single(p.founder);
     if (!isAmount(p.initial_supply)) fail('invalid initial supply');
     if (!p.server) fail('genesis has no server (pre-1.2.0 ledgers are unsupported)');
+    wellFormed(type, p, fail);
     const supply = BigInt(p.initial_supply);
     return {
       economy, genesis: p, elders: new Set([p.founder]), eldersVersion: 1n, epoch: 1n, supply,
@@ -128,6 +130,7 @@ export function applyEntry(s: EconomyState | undefined, e: LedgerEntry): Economy
     };
   }
 
+  wellFormed(type, p, fail);
   const next = clone(s!);
   next.head = { sequence: BigInt(seq), hash: e.hash };
   const wallet = (k: string) => next.wallets.get(k) ?? fail(`wallet ${short(k)} is not registered`);
@@ -212,6 +215,45 @@ export function applyEntry(s: EconomyState | undefined, e: LedgerEntry): Economy
   for (const l of next.locks.values()) total += BigInt(l.amount);
   if (total !== next.supply) fail('balances and locks no longer add up to the supply');
   return next;
+}
+
+/**
+ * Every field in the formats of SPEC 1.3, checked by rebuilding the payload with the builders the app signs with. A
+ * server must refuse anything else, but a dishonest one may not, and a screen should never meet a value it can't read.
+ */
+function wellFormed(type: string, p: Record<string, string>, fail: (m: string) => never) {
+  let rebuilt: string;
+  try {
+    rebuilt = rebuild(type, p);
+  } catch (e) {
+    return fail(`malformed payload: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (rebuilt !== canonical(p)) fail('payload has fields its type does not have');
+}
+
+function rebuild(type: string, p: Record<string, string>): string {
+  switch (type) {
+    case 'genesis':
+      return build.genesis({ name: p.name, currency: p.currency, symbol: p.symbol, precision: p.precision,
+        initial_supply: p.initial_supply, founder: p.founder, nonce: p.nonce, server: p.server }).payload;
+    case 'wallet.create':
+      return build.walletCreate(p.economy, p.key).payload;
+    case 'transfer':
+      return build.transfer({ economy: p.economy, sender: p.sender, recipient: p.recipient, amount: p.amount,
+        nonce: p.nonce }).payload;
+    case 'exchange.lock':
+      return build.lock({ economy: p.economy, sender: p.sender, recipient: p.recipient, amount: p.amount,
+        nonce: p.nonce, hashlock: p.hashlock, expires: p.expires, counter_economy: p.counter_economy,
+        counter_server: p.counter_server, counter_amount: p.counter_amount }).payload;
+    case 'exchange.claim':
+      return build.claim({ economy: p.economy, lock: p.lock, secret: p.secret, time: p.time }).payload;
+    case 'exchange.refund':
+      return build.refund({ economy: p.economy, lock: p.lock, time: p.time }).payload;
+    default:
+      return build.proposal({ type: type as build.ProposalType, economy: p.economy, proposer: p.proposer,
+        elders_version: p.elders_version, expires: p.expires, nonce: p.nonce, amount: p.amount,
+        recipient: p.recipient, reason: p.reason, elder: p.elder, server: p.server }).payload;
+  }
 }
 
 function clone(s: EconomyState): EconomyState {

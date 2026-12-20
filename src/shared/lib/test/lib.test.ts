@@ -4,7 +4,7 @@ import { decodeDeal, encodeDeal, type DealLink } from '../deal';
 import { initials, percent, shortKey, signed } from '../format';
 import { layoutFor } from '../layout';
 import { economyLink, parseLink, payLink } from '../links';
-import { ago, dayGroup, duration, serverTime } from '../time';
+import { ago, dayGroup, duration, noteServerClock, now, serverNow, serverTime } from '../time';
 
 const ID = 'a'.repeat(64);
 const HOME = 'https://a.example.com/magic/modules/logos/v1';
@@ -102,4 +102,13 @@ it('picks the layout for every window', () => {
   expect(layoutFor(1366, 1024, 1.3, null)).toMatchObject({ size: 'expanded', rail: true, largeText: true });
   expect(layoutFor(1108, 720, 1, { status: 'partiallyOpen' })).toMatchObject({ dual: true, rail: false });
   expect(layoutFor(900, 1080, 1, { status: 'fullyOpen' })).toMatchObject({ dual: false, rail: true });
+});
+
+it('reads a server’s clock from its Date header, and knows nothing before it answered', () => {
+  const s = 'https://clock.example.com/magic/modules/logos/v1';
+  expect(serverNow(s)).toBeUndefined();
+  noteServerClock(s, new Date(Date.now() - 3600_000).toUTCString());
+  expect(Math.abs((serverNow(s) as number) - (now() - 3600))).toBeLessThanOrEqual(1);
+  noteServerClock(s, 'not a date');
+  expect(Math.abs((serverNow(s) as number) - (now() - 3600))).toBeLessThanOrEqual(1);
 });

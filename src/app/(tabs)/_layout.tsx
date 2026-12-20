@@ -2,6 +2,9 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useLayout } from '@/shared/lib/layout';
 import { TabBar, type TabItem } from '@/shared/ui/tab-bar';
 
+/** A screen that throws shows a way out, never a dead app (an economy's data must not lock anyone in). */
+export { RecoveryScreen as ErrorBoundary } from '@/features/economies';
+
 export const unstable_settings = { anchor: 'wallet' };
 
 const TABS: TabItem[] = [

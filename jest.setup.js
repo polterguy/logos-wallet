@@ -6,6 +6,7 @@ jest.mock('@gorhom/bottom-sheet', () => require('./src/test/mocks/bottom-sheet')
 jest.mock('expo-sqlite', () => require('./src/test/mocks/sqlite'));
 jest.mock('react-native-keychain', () => require('./src/test/mocks/keychain'));
 jest.mock('expo-file-system', () => require('./src/test/mocks/file-system'));
+jest.mock('msw', () => require('./src/test/mocks/msw'));
 jest.mock('@minalranjit/react-native-liquidglass', () => require('./src/test/mocks/glass'));
 jest.mock('@/shared/ui/charts', () => require('./src/test/mocks/charts'));
 jest.mock('@react-native-community/netinfo', () => ({

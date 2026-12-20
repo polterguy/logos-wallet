@@ -1,5 +1,22 @@
 export const now = () => Math.floor(Date.now() / 1000);
 
+/** Seconds each server's clock is ahead of this phone's, from the Date header of its latest answer. */
+const offsets = new Map<string, number>();
+
+export function noteServerClock(server: string, date: unknown) {
+  const ms = typeof date === 'string' ? Date.parse(date) : NaN;
+  if (!Number.isNaN(ms)) offsets.set(server, Math.round((ms - Date.now()) / 1000));
+}
+
+/**
+ * Now on a server's clock, or undefined before it answered. A server decides claims and refunds by its own time (SPEC
+ * 2.7), so every expiry decision uses the clock of the server holding that lock, never this phone's, which may be off.
+ */
+export function serverNow(server: string): number | undefined {
+  const offset = offsets.get(server);
+  return offset === undefined ? undefined : now() + offset;
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const two = (n: number) => String(n).padStart(2, '0');

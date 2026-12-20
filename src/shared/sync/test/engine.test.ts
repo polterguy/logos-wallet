@@ -135,3 +135,26 @@ it('a server that does not answer is not an alert', async () => {
   await expect(syncEconomy(ECONOMY_A)).rejects.toThrow(/didn't answer/);
   expect(getEconomy(ECONOMY_A)?.status).toBe('ok');
 });
+
+it('removes an economy, but never while a trade still runs through it', async () => {
+  const { insertTrade, updateTrade } =
+    jest.requireActual<typeof import('@/shared/db/trades')>('@/shared/db/trades');
+  const { leaveEconomy } = jest.requireActual<typeof import('../engine')>('../engine');
+  await add();
+  insertTrade({
+    hashlock: 'c'.repeat(64),
+    deal: '{}',
+    role: 'maker',
+    my_lock: 'd'.repeat(64),
+    their_lock: null,
+    my_economy: ECONOMY_A,
+    their_economy: ECONOMY_B,
+    status: 'waiting',
+  });
+  expect(() => leaveEconomy(ECONOMY_A)).toThrow(/still open/);
+  expect(getEconomy(ECONOMY_A)).toBeDefined();
+  updateTrade('c'.repeat(64), { status: 'complete' });
+  leaveEconomy(ECONOMY_A);
+  expect(getEconomy(ECONOMY_A)).toBeUndefined();
+  expect(listEntries(ECONOMY_A)).toHaveLength(0);
+});

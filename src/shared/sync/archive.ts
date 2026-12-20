@@ -62,7 +62,7 @@ export async function stateAt(economy: EconomyRow, sequence: bigint): Promise<Ec
     throw new Error('This phone has not verified that entry yet. Sync first.');
   if (economy.trusted_from !== 'genesis')
     throw new Error(
-      `This phone trusts the elders' ${economy.trusted_from.replace(':', ' at entry ')}, so it can't recompute an earlier state.`,
+      `This phone trusts the elders' checkpoint at entry ${economy.trusted_from.split(':')[1]}, so it can't recompute an earlier state.`,
     );
   return replaySlices(listEntries(economy.id).filter((e) => BigInt(e.sequence) <= sequence));
 }

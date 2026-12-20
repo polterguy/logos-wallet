@@ -28,3 +28,21 @@ export class File {
     files.delete(this.uri);
   }
 }
+
+/** The folder the next pickDirectoryAsync returns; undefined means the person closed the picker. */
+export const picker: { folder?: string } = {};
+export class Directory {
+  uri: string;
+  constructor(...parts: (string | { uri: string })[]) {
+    this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+  }
+  static async pickDirectoryAsync() {
+    if (!picker.folder) throw new Error('The picker was closed');
+    return new Directory(picker.folder);
+  }
+  createFile(name: string) {
+    const f = new File(this, name);
+    f.create();
+    return f;
+  }
+}

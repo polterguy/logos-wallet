@@ -13,7 +13,7 @@ import { Avatar, Button, Chip, Icon, ListCard, Notice, Row, Screen, Text } from 
 export function KeysScreen({
   onShareBackup,
 }: {
-  /** Opens the share sheet with the current encrypted file. False when it was closed. */ onShareBackup: () => Promise<boolean>;
+  /** Saves a copy of the current encrypted file where the person picks. False when nothing was kept. */ onShareBackup: () => Promise<boolean>;
 }) {
   const key = getPublicKey();
   const delegates = (useEconomies().data ?? []).filter((e) => getDelegatePublicKey(e.id));
@@ -27,7 +27,7 @@ export function KeysScreen({
       (ok) => {
         again((n) => n + 1);
         toast(
-          ok ? 'Backup saved · keep the passphrase somewhere safe' : 'Not saved · the share sheet was closed',
+          ok ? 'Backup saved · keep the passphrase somewhere safe' : 'Not saved · nothing was kept',
           ok ? 'ok' : 'warn',
         );
       },

@@ -1,4 +1,4 @@
-import { canonical, isServerUrl, sha256 } from '@/core';
+import { canonical, isServerUrl, payloads, sha256 } from '@/core';
 import type { Migration } from '@/shared/api/logos';
 
 /** Parses a genesis payload and proves it belongs to the id the person was given. */
@@ -14,6 +14,25 @@ export function parseGenesis(payload: string, id: string): Record<string, string
   }
   if (!isServerUrl(fields.server ?? ''))
     throw new Error('This economy has no home server, so the app does not support it.');
+  // Name, symbol and precision reach every screen, so each must be in the protocol's format (SPEC 1.3).
+  let rebuilt: string;
+  try {
+    rebuilt = payloads.genesis({
+      name: fields.name,
+      currency: fields.currency,
+      symbol: fields.symbol,
+      precision: fields.precision,
+      initial_supply: fields.initial_supply,
+      founder: fields.founder,
+      nonce: fields.nonce,
+      server: fields.server,
+    }).payload;
+  } catch (e) {
+    throw new Error(
+      `This economy's genesis breaks the protocol: ${e instanceof Error ? e.message : String(e)}.`,
+    );
+  }
+  if (rebuilt !== payload) throw new Error("This economy's genesis has fields the protocol doesn't have.");
   return fields;
 }
 

@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { createSecret, generateKeyPair, hashlockOf, payloads, type KeyPair } from '@/core';
 import { CheckLockScreen, TradeScreen } from '..';
 import {
+  adoptStrayLocks,
   advance,
   claimAsMaker,
   lockFirst,
@@ -23,6 +24,7 @@ import {
   pairTrades,
   readBook,
   rememberRestored,
+  syncEconomy,
   verifiedState,
   type LedgerLock,
 } from '@/shared/sync';
@@ -314,6 +316,25 @@ describe('maker', () => {
     expect(listTrades()).toEqual([]);
   });
 
+  it('finds a lock the server took while it said no, and gets the money back', async () => {
+    const m = await market('alice');
+    const draft = await prepareDeal(m.terms());
+    server.use(
+      http.post(
+        `${A}/locks`,
+        () => (m.alpha.push(draft.built, [m.alice]), refuse(409, 'Insufficient funds')),
+      ),
+    );
+    await expect(lockFirst(draft)).rejects.toThrow();
+    expect(listTrades()).toEqual([]);
+    await syncEconomy(m.alpha.id);
+    adoptStrayLocks();
+    expect(getTrade(draft.deal.hashlock)).toMatchObject({ role: 'maker', my_lock: draft.built.id });
+    later(6 * 3600 + 60);
+    expect(await advance(draft.deal.hashlock)).toBe('refunded');
+    expect(m.balance(m.alpha, m.alice)).toBe(100000n);
+  });
+
   it('rebuilds an open trade from a restored backup', async () => {
     const m = await market('alice');
     const { deal, hashlock, lock } = m.aliceLocks();
@@ -419,6 +440,25 @@ describe('nextStep', () => {
     ['taker', 'claimed', 'refunded', { status: 'one_sided' }],
     ['taker', 'locked', 'locked', { status: 'waiting' }],
   ] as const)('%s, mine %s, theirs %s', (role, mine, theirs, next) =>
-    expect(nextStep(role, { mine: lock(mine, 200), theirs: lock(theirs, 200) }, 100, false)).toEqual(next),
+    expect(
+      nextStep(role, { mine: lock(mine, 200), theirs: lock(theirs, 200) }, { mine: 100, theirs: 100 }, false),
+    ).toEqual(next),
   );
+  it('decides expiry by the servers’ clocks, and never gives up on a clock it does not know', () => {
+    const both = { mine: lock('claimed', 200), theirs: lock('locked', 200) };
+    // Whatever this phone's clock says, their server still lets me claim.
+    expect(nextStep('taker', both, { theirs: 150 }, false)).toEqual({
+      status: 'claimable',
+      act: 'claim-theirs',
+    });
+    expect(nextStep('taker', both, {}, false)).toEqual({ status: 'claimable', act: 'claim-theirs' });
+    expect(nextStep('taker', both, { theirs: 250 }, false)).toEqual({ status: 'one_sided' });
+    const open = { mine: lock('locked', 200), theirs: lock('locked', 200) };
+    expect(nextStep('maker', open, { mine: 150, theirs: 150 }, true)).toEqual({ status: 'claimable' });
+    expect(nextStep('maker', open, { theirs: 150 }, false)).toEqual({ status: 'waiting' });
+    expect(nextStep('maker', open, { mine: 300, theirs: 300 }, false)).toEqual({
+      status: 'waiting',
+      act: 'refund-mine',
+    });
+  });
 });

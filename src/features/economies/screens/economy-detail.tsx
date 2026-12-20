@@ -30,6 +30,7 @@ import {
 import { BarChart, LineChart } from '@/shared/ui/charts';
 import { supplySteps, transfersPerDay } from '../lib/charts';
 import { RegisterButton } from '../components/register-button';
+import { RemoveEconomy } from '../components/remove-economy';
 import { useLatestCheckpoint, useStats } from '../queries/economies';
 
 export function EconomyDetailScreen({ id }: { id: string }) {
@@ -169,6 +170,7 @@ export function EconomyDetailScreen({ id }: { id: string }) {
           onPress={() => open('/ledger')}
         />
       </ListCard>
+      <RemoveEconomy economy={economy} />
       <Sheet open={sharing} onClose={() => setSharing(false)} title={`Invite someone to ${economy.name}`}>
         <Qr value={link} label={`QR code for ${economy.name}`} />
         <Text variant="sub" align="center">

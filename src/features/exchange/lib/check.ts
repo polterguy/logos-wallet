@@ -3,7 +3,7 @@ import { coreLock, logos, type ServerLock } from '@/shared/api/logos';
 import type { EconomyRow } from '@/shared/db/economies';
 import { hostOf } from '@/shared/lib/format';
 import type { DealLink } from '@/shared/lib/deal';
-import { clock, duration, now } from '@/shared/lib/time';
+import { clock, duration, now, serverNow } from '@/shared/lib/time';
 import { syncEconomy, verifiedState } from '@/shared/sync';
 import { getEconomy } from '@/shared/db/economies';
 
@@ -48,11 +48,12 @@ export async function hasPendingMint(home: string): Promise<boolean> {
  */
 export async function checkTheirLock(d: DealLink, role: Role, myExpires?: string): Promise<LockReport> {
   const { mine, theirs, me } = sides(d, role);
-  const at = now();
   await syncEconomy(theirs.economy);
   await syncEconomy(mine.economy);
   const economy = getEconomy(theirs.economy) as EconomyRow;
   const my = getEconomy(mine.economy) as EconomyRow;
+  // The latest of the clocks that matter, so a phone running slow never thinks there is more time left than there is.
+  const at = Math.max(now(), serverNow(economy.home) ?? 0, serverNow(my.home) ?? 0);
   const found = await logos.locks(
     economy.home,
     role === 'taker' ? { id: d.maker_lock } : { hashlock: d.hashlock, wallet: me },

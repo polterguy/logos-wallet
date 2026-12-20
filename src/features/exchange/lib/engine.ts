@@ -1,6 +1,6 @@
 import { createSecret, payloads } from '@/core';
 import { logos } from '@/shared/api/logos';
-import { getEconomy, listEntries, type EconomyRow } from '@/shared/db/economies';
+import { getEconomy, listEconomies, listEntries, type EconomyRow } from '@/shared/db/economies';
 import {
   deleteTrade,
   getTrade,
@@ -15,7 +15,7 @@ import {
 import { deleteSecret, getPublicKey, hasSecret, readSecret, saveSecret } from '@/shared/keys';
 import { dealJson, encodeDeal, type DealLink } from '@/shared/lib/deal';
 import { earn } from '@/shared/lib/progress';
-import { now } from '@/shared/lib/time';
+import { now, serverNow } from '@/shared/lib/time';
 import {
   locksFrom,
   certainlyNotSent,
@@ -225,6 +225,8 @@ export function locksOf(t: TradeRow): Locks {
 const REFUND_ROOM = 20;
 
 export type Next = { status: TradeStatus; act?: 'claim-theirs' | 'claim-mine-for-them' | 'refund-mine' };
+/** Now on the clock of the server holding each lock; undefined until that server answered (shared/lib/time). */
+export type Clocks = { mine?: number; theirs?: number };
 
 /**
  * Where a trade stands, from both ledgers alone (frontend.md 8.4). `act` is a step anybody can take, so it needs no key.
@@ -233,29 +235,37 @@ export type Next = { status: TradeStatus; act?: 'claim-theirs' | 'claim-mine-for
 export function nextStep(
   role: TradeRow['role'],
   { mine, theirs }: Locks,
-  at: number,
+  clocks: Clocks,
   theirsPasses: boolean,
 ): Next {
   if (!mine) return { status: 'preparing' };
   const open = (l?: LedgerLock) => l?.status === 'locked';
-  const live = (l?: LedgerLock) => open(l) && Number(l?.expires) > at;
+  // Expired only by the clock of the server that decides. Unknown means still worth trying: that server says no if not.
+  const live = (l: LedgerLock | undefined, at: number | undefined) =>
+    open(l) && (at === undefined || Number(l?.expires) > at);
   if (mine.status === 'refunded') return { status: theirs?.status === 'claimed' ? 'one_sided' : 'refunded' };
   if (mine.status === 'claimed') {
     if (theirs?.status === 'claimed') return { status: 'complete' };
     // The secret is public, so my half of the other lock can be collected by anyone, for me.
-    if (live(theirs)) return { status: 'claimable', act: 'claim-theirs' };
+    if (live(theirs, clocks.theirs)) return { status: 'claimable', act: 'claim-theirs' };
     return { status: 'one_sided' };
   }
   // My lock is still open from here on.
   if (theirs?.status === 'claimed') {
     // I was paid, so the other side gets theirs at once. After expiry the server only allows a refund.
-    if (live(mine)) return { status: 'waiting', act: 'claim-mine-for-them' };
+    if (live(mine, clocks.mine)) return { status: 'waiting', act: 'claim-mine-for-them' };
   }
-  // The server's clock decides, so leave it a little room.
-  if (Number(mine.expires) + REFUND_ROOM <= at) return { status: 'waiting', act: 'refund-mine' };
-  if (role === 'maker' && live(theirs) && theirsPasses) return { status: 'claimable' };
+  // Leave the server's clock a little room, as the Date header is only to the second.
+  if (clocks.mine !== undefined && Number(mine.expires) + REFUND_ROOM <= clocks.mine)
+    return { status: 'waiting', act: 'refund-mine' };
+  if (role === 'maker' && live(theirs, clocks.theirs) && theirsPasses) return { status: 'claimable' };
   return { status: 'waiting' };
 }
+
+const clockOf = (economy: string) => {
+  const row = getEconomy(economy);
+  return row ? serverNow(row.home) : undefined;
+};
 
 const busy = new Map<string, Promise<TradeStatus>>();
 /** Moves one trade as far as it can go without a key. Two callers at once share one run. */
@@ -270,6 +280,8 @@ export function advance(hashlock: string): Promise<TradeStatus> {
 async function step(hashlock: string): Promise<TradeStatus> {
   let t = getTrade(hashlock);
   if (!t || !isOpen(t)) return t?.status ?? 'declined';
+  // Taken before the sync: a lock the server accepted by then is in what the sync reads.
+  const beforeSync = clockOf(t.my_economy);
   // One server may be down while the other needs us, so each sync stands alone.
   const results = await Promise.allSettled([syncEconomy(t.my_economy), syncEconomy(t.their_economy)]);
   const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
@@ -279,10 +291,12 @@ async function step(hashlock: string): Promise<TradeStatus> {
     const deal = dealOf(t);
     if (!locks.mine) {
       if (failed) throw failed.reason;
-      // The lock never landed, and can't any more: its time has passed.
+      // The lock never landed, and can't any more: the server refuses a lock it receives after its expiry (SPEC 2.6),
+      // and its own clock had passed that before the ledger was read.
       if (
         t.status === 'preparing' &&
-        Number(t.role === 'maker' ? deal.maker_expires : deal.taker_expires_max) < now()
+        beforeSync !== undefined &&
+        Number(t.role === 'maker' ? deal.maker_expires : deal.taker_expires_max) < beforeSync
       ) {
         updateTrade(hashlock, { status: 'declined' });
         return 'declined';
@@ -296,7 +310,12 @@ async function step(hashlock: string): Promise<TradeStatus> {
       if (passes && report?.lock && report.lock.id !== t.their_lock)
         updateTrade(hashlock, { their_lock: report.lock.id });
     }
-    const next = nextStep(t.role, locks, now(), passes);
+    const next = nextStep(
+      t.role,
+      locks,
+      { mine: clockOf(t.my_economy), theirs: clockOf(t.their_economy) },
+      passes,
+    );
     if (next.status !== t.status) updateTrade(hashlock, { status: next.status });
     t = getTrade(hashlock) as TradeRow;
     if (!next.act) {
@@ -358,6 +377,7 @@ const WEEK = 7 * 86400;
 /** Every open trade, then housekeeping. Runs at start, when the app comes back, and in the background. */
 export async function advanceAll(): Promise<{ changed: { hashlock: string; status: TradeStatus }[] }> {
   recoverTrades();
+  adoptStrayLocks();
   const changed: { hashlock: string; status: TradeStatus }[] = [];
   for (const t of listTrades()) {
     if (isOpen(t)) {
@@ -367,6 +387,66 @@ export async function advanceAll(): Promise<{ changed: { hashlock: string; statu
       await deleteSecret(t.hashlock);
   }
   return { changed };
+}
+
+/**
+ * The safety net: a lock of mine still open in a ledger this phone verified, that no trade follows, gets a trade again,
+ * so it is claimed or refunded. However the trade was lost (a refusal that wasn't, a crash, a cleared row), the money
+ * never stays locked unnoticed. Without the secret it can still be refunded, or claimed once the other side publishes it.
+ */
+export function adoptStrayLocks() {
+  const me = getPublicKey();
+  if (!me) return;
+  const followed = new Set(listTrades().flatMap((t) => [t.hashlock, t.my_lock]));
+  for (const economy of listEconomies()) {
+    const state = verifiedState(economy.id);
+    for (const lock of state?.locks.values() ?? []) {
+      if (lock.sender !== me || followed.has(lock.id) || followed.has(lock.hashlock)) continue;
+      const maker = hasSecret(lock.hashlock);
+      const deal: DealLink = maker
+        ? {
+            v: '1',
+            give_economy: economy.id,
+            give_home: economy.home,
+            give_amount: lock.amount,
+            get_economy: lock.counter_economy,
+            get_home: lock.counter_server,
+            get_amount: lock.counter_amount,
+            maker: me,
+            taker: lock.recipient,
+            maker_expires: lock.expires,
+            taker_expires_max: String(Number(lock.expires) - 3600),
+            hashlock: lock.hashlock,
+            maker_lock: lock.id,
+          }
+        : {
+            v: '1',
+            give_economy: lock.counter_economy,
+            give_home: lock.counter_server,
+            give_amount: lock.counter_amount,
+            get_economy: economy.id,
+            get_home: economy.home,
+            get_amount: lock.amount,
+            maker: lock.recipient,
+            taker: me,
+            maker_expires: String(Number(lock.expires) + 3600),
+            taker_expires_max: lock.expires,
+            hashlock: lock.hashlock,
+            maker_lock: '',
+          };
+      insertTrade({
+        hashlock: lock.hashlock,
+        deal: dealJson(deal),
+        role: maker ? 'maker' : 'taker',
+        my_lock: lock.id,
+        their_lock: null,
+        my_economy: economy.id,
+        their_economy: lock.counter_economy,
+        status: 'waiting',
+      });
+      followed.add(lock.id).add(lock.hashlock);
+    }
+  }
 }
 
 /** Rebuilds the trades of a restored backup from the maker's own lock: it names everything but the deal link. */

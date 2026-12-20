@@ -5,7 +5,8 @@ import { AppState } from 'react-native';
 import { listTrades } from '@/shared/db/trades';
 import { useSession } from '@/shared/stores/session';
 import { useToast } from '@/shared/stores/toast';
-import { advanceAll } from '../lib/engine';
+import { onAccepted } from '@/shared/sync';
+import { adoptStrayLocks, advanceAll } from '../lib/engine';
 
 const TASK = 'logos-trades';
 
@@ -47,6 +48,8 @@ export function useTradeWatcher() {
     const sub = AppState.addEventListener('change', (s) => void (s === 'active' && run()));
     return () => sub.remove();
   }, [unlocked]);
+  // A lock of mine that no trade follows is picked up as soon as a ledger shows it.
+  useEffect(() => onAccepted(() => adoptStrayLocks()), []);
   useEffect(() => {
     if (open) void BackgroundTask.registerTaskAsync(TASK, { minimumInterval: 15 }).catch(() => undefined);
   }, [open]);

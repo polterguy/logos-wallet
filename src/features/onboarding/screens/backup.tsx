@@ -24,7 +24,7 @@ export function BackupScreen({ onboarding = true }: { onboarding?: boolean }) {
   const submit = form.handleSubmit(async (v) => {
     try {
       const r = await save.mutateAsync(v.passphrase);
-      if (!r.saved) return toast('Not saved · the share sheet was closed', 'warn');
+      if (!r.saved) return toast('Not saved · nothing was kept', 'warn');
       setSaved(true);
       toast(withXp('Backup saved · keep the passphrase somewhere safe', r.xp));
     } catch (e) {

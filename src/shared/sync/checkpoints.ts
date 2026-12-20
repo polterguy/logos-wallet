@@ -148,6 +148,33 @@ export function trustFrom(kept: LedgerEntry[], start: EconomyState, upTo: bigint
   return { elders, executed, supply, epoch, home, eldersVersion };
 }
 
+/**
+ * What a later state undoes of one this phone accepted. Only a wallet's own signature lowers its balance, and every
+ * signed transfer or lock raises its nonce (SPEC 2.3, 2.6), so no honest ledger loses a wallet, lowers a nonce, or
+ * lowers a balance whose nonce stayed the same. Signatures can't make such a state honest. Empty means nothing undone.
+ */
+export function undone(before: EconomyState, after: EconomyState): string[] {
+  const out: string[] = [];
+  const short = (k: string) => `${k.slice(36, 44)}…`;
+  if (after.head.sequence < before.head.sequence) out.push('the ledger is shorter');
+  if (after.supply < before.supply) out.push('the supply is lower');
+  if (after.epoch < before.epoch || after.eldersVersion < before.eldersVersion)
+    out.push('an approved proposal is gone');
+  for (const p of before.executed) if (!after.executed.has(p)) out.push('an approved proposal is gone');
+  for (const [key, w] of before.wallets) {
+    const now = after.wallets.get(key);
+    if (!now) out.push(`wallet ${short(key)} is gone`);
+    else if (now.nonce < w.nonce) out.push(`wallet ${short(key)} went back to an earlier payment`);
+    else if (now.nonce === w.nonce && now.balance < w.balance)
+      out.push(`wallet ${short(key)} lost money it never signed away`);
+  }
+  for (const [id, l] of before.locks) {
+    const now = after.locks.get(id);
+    if (now && canonical(now) !== canonical(l)) out.push('a lock changed');
+  }
+  return [...new Set(out)];
+}
+
 /** Continues across a squash: the checkpoint must be signed by most of the elders we already trust (frontend.md 7.3). */
 export function stateFromCheckpoint(
   c: CheckpointDetail,
@@ -176,5 +203,7 @@ export function stateFromCheckpoint(
     state.eldersVersion !== trust.eldersVersion
   )
     throw new Error("The checkpoint's snapshot doesn't match what the elders voted for");
+  const lost = undone(start, state);
+  if (lost.length) throw new Error(`The checkpoint undoes what you accepted: ${lost.join(', ')}`);
   return state;
 }

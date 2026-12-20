@@ -1,6 +1,7 @@
 import { create, isAxiosError, type AxiosInstance } from 'axios';
 import { parse } from 'lossless-json';
 import { isServerUrl } from '@/core';
+import { noteServerClock } from '@/shared/lib/time';
 import { BlockedEconomyError, NotHomeError, toLogosError } from './errors';
 
 /** Numbers stay exact by becoming strings before anything else sees them (frontend.md 4.3). */
@@ -39,6 +40,17 @@ export function clientFor(baseUrl: string): Client {
     responseType: 'text',
     transformResponse: [parseResponse],
   });
+  // Every answer, refusals too, says what time the server thinks it is.
+  http.interceptors.response.use(
+    (r) => {
+      noteServerClock(baseUrl, r.headers.date);
+      return r;
+    },
+    (e: unknown) => {
+      if (isAxiosError(e) && e.response) noteServerClock(baseUrl, e.response.headers.date);
+      return Promise.reject(e instanceof Error ? e : new Error(String(e)));
+    },
+  );
 
   const get: Client['get'] = async (path, params, token) => {
     const once = () => http.get(`/${path}`, { params, headers: auth(token) }).then((r) => r.data as unknown);
