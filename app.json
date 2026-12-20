@@ -56,7 +56,8 @@
           }
         }
       ],
-      "react-native-quick-crypto"
+      "react-native-quick-crypto",
+      "./plugins/with-release-signing"
     ],
     "experiments": { "typedRoutes": false }
   }
