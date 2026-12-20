@@ -34,7 +34,7 @@ export async function saveFile(uri: string, name: string): Promise<boolean> {
     return false;
   }
   const copy = folder.createFile(name, 'application/octet-stream');
-  copy.write(text);
+  copy.writeSync(text);
   return (await copy.text()) === text;
 }
 

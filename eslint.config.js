@@ -28,6 +28,12 @@ module.exports = defineConfig([
   ...[expo].flat(),
   prettier,
   { ignores: ['node_modules', 'ios', 'android', 'docs', 'dist', '.expo', 'coverage'] },
+  // A promise nobody awaits finishes whenever it likes: expo-file-system's write() raced the read that followed it.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
   { files: ['src/**/*.{ts,tsx}'], rules: rule(inner, glass, keychain) },
   ...FEATURES.map((f) => ({
     files: [`src/features/${f}/**/*.{ts,tsx}`],

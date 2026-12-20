@@ -138,7 +138,7 @@ export async function keepArchive(
   const v = await verifyArchive(text, economy, onStep);
   if (v.checkpoint !== checkpoint) throw new Error('The server sent the archive of another checkpoint.');
   const file = new File(Paths.document, `logos-archive-${economy.symbol}-${v.from}-${v.to}.json`);
-  file.write(text);
+  file.writeSync(text);
   const row: ArchiveRow = {
     economy: economy.id,
     checkpoint,

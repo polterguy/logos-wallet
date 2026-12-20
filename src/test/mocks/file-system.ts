@@ -15,7 +15,12 @@ export class File {
   create() {
     files.set(this.uri, '');
   }
-  write(text: string) {
+  /** Like the real one, the file is only there once the promise settles. */
+  async write(text: string) {
+    await Promise.resolve();
+    files.set(this.uri, text);
+  }
+  writeSync(text: string) {
     files.set(this.uri, text);
   }
   textSync() {

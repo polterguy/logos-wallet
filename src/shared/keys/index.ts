@@ -185,7 +185,7 @@ export function backupFile(): { uri: string; name: string } | undefined {
   const name = backupName();
   const out = new File(Paths.cache, name);
   if (out.exists) out.delete();
-  out.write(current.textSync());
+  out.writeSync(current.textSync());
   return { uri: out.uri, name };
 }
 
@@ -216,7 +216,7 @@ export async function createBackup(passphrase: string) {
     economies: listEconomies().map((e) => ({ id: e.id, server: e.home })),
     created: String(now()),
   };
-  localBackup().write(seal(contents, derived));
+  localBackup().writeSync(seal(contents, derived));
   await save(BACKUP, packDerived(derived));
   return backupFile();
 }
@@ -230,7 +230,7 @@ async function updateBackup(change: (c: BackupContents) => BackupContents): Prom
   const p = JSON.parse(packed) as { key: string; salt: string; N: number };
   const derived: DerivedKey = { key: fromBase64(p.key), salt: fromBase64(p.salt), N: p.N };
   const next = change(openWith(file.textSync(), derived.key));
-  file.write(
+  file.writeSync(
     seal(
       { ...next, contacts: listContacts().map(({ key, name }) => ({ key, name })), created: String(now()) },
       derived,
@@ -259,7 +259,7 @@ export async function restoreBackup(text: string, passphrase: string): Promise<R
   const secrets = contents.secrets.filter((s) => hashlockOf(s.secret) === s.hashlock);
   for (const s of secrets) await save(secretService(s.hashlock), s.secret);
   for (const c of contents.contacts) saveContact(c.key, c.name);
-  localBackup().write(text);
+  localBackup().writeSync(text);
   await save(BACKUP, packDerived(derived));
   setSetting('backup-at', contents.created);
   setSetting('backup-stale', 'no');

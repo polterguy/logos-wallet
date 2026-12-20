@@ -165,7 +165,7 @@ export const useTakeBackup = () =>
       const name = `logos-${(b.economy ?? '').slice(0, 8)}-${isoDay(now())}-entry-${entry}.json`;
       const file = new File(Paths.cache, name);
       if (file.exists) file.delete();
-      file.write(text);
+      file.writeSync(text);
       return { uri: file.uri, name, size: text.length, entry, stateHash: b.state_hash ?? '', at: now() };
     }),
   );

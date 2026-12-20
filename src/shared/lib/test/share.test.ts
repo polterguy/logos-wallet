@@ -54,7 +54,7 @@ it('keeps the normal share sheets on Android', async () => {
 describe('saving a backup on Android', () => {
   beforeEach(() => {
     on('android');
-    new File('file:///cache/backup.lgb').write('encrypted');
+    new File('file:///cache/backup.lgb').writeSync('encrypted');
   });
 
   it('is not a backup when the picker was closed', async () => {
