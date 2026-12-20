@@ -194,7 +194,7 @@ Don't run `npx expo prebuild --clean` in between: it resets the team you chose. 
 - [ ] Create a key. The phone asks for your face, fingerprint or passcode.
 - [ ] Let Face ID fail once. The passcode is offered, and it works.
 - [ ] Add another fingerprint or face in the phone's settings, then send something. **The key must still work.**
-- [ ] Save a backup to Files or Drive, delete the app, install it again and restore. Time the wait after the passphrase: it should be under 3 seconds.
+- [ ] Save a backup to Files or Drive (on Android through the folder picker, for example to Documents or Drive), delete the app, install it again and restore. Time the wait after the passphrase: it should be under 3 seconds.
 - [ ] Cards, tab bar, sheets and toasts look like glass in Dark and in Light.
 - [ ] A sheet opens, follows your finger and closes. With the keyboard open, its field and button stay in view (Settings → Contacts → +).
 - [ ] Scan an economy's code, a payment code and a deal code with the camera. The deal code is the dense one.

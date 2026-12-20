@@ -337,7 +337,7 @@ The plaintext is JSON:
 - The app keeps the current encrypted file. When a key or an open-trade secret is added, it updates that file and asks the person to save it again.
 - Measure scrypt on a mid-range Android phone. Keep it under 3 s, lowering `N` to 32768 if needed and writing the value in the file. Run it after showing a progress state, so the UI never freezes without feedback.
 - The passphrase is at least 10 characters, with a strength hint.
-- Save the file through the share sheet (Files, iCloud Drive, Google Drive). The file name is `logos-backup-<yyyy-mm-dd>.lgb`, as in the RestoreBackup mockup, and the restore file picker offers `.lgb` files.
+- Save the file through the share sheet on iOS (Files, iCloud Drive), and through the folder picker on Android, where the app reads the copy back before it counts as saved: Android's share sheet can't say whether anything was saved. The file name is `logos-backup-<yyyy-mm-dd>.lgb`, as in the RestoreBackup mockup, and the restore file picker offers `.lgb` files.
 - **Restore** accepts this file, or a bare PKCS#8 key pasted or imported (keys made with OpenSSL).
 - Until a backup exists, Home shows a banner and Receive explains why first.
 

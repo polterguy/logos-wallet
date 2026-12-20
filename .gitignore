@@ -25,3 +25,6 @@ npm-debug.*
 
 # local test builds
 /builds/
+
+# Store screenshots, made by scripts/screenshots.sh
+/screenshots

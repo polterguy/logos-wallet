@@ -89,6 +89,29 @@ On this Mac instead: `npx expo prebuild -p android`, then `./gradlew bundleRelea
 `android/app/build/outputs/bundle/release/`. Local builds take their version code from `app.json`, so raise
 `android.versionCode` there before each upload.
 
+## Screenshots
+
+`scripts/screenshots.sh` makes the store screenshots on simulators and an emulator, against the live test economies:
+
+```bash
+scripts/screenshots.sh                          # iPhone, iPad and Android
+scripts/screenshots.sh ios-phone ios-tablet     # only these
+```
+
+It needs Maestro, the test keys in `.env.local`, and the release build installed on each device, as for
+`scripts/e2e.sh`. On Android, use a build made with `scripts/debuggable.gradle`, and never ship that build.
+
+| Device                                      | Size        | For                                  |
+| ------------------------------------------- | ----------- | ------------------------------------ |
+| `iPhone 16 Pro Max` simulator (`IOS_PHONE`) | 1320 × 2868 | App Store, 6.9-inch iPhone           |
+| `iPad Pro 13-inch (M4)` simulator (`IOS_TABLET`) | 2064 × 2752 | App Store, 13-inch iPad           |
+| The running Android emulator                | its own     | Google Play phone screenshots        |
+
+For each device it sets the status bar to 9:41 with full battery and signal, restores a test wallet in both test
+economies with `.maestro/screenshots/1-setup.yaml`, and marks its backup as saved so the home screen shows no backup
+notice. Then `.maestro/screenshots/2-capture.yaml` photographs Wallet, Receive, Send, Exchange, Govern and Ledger. The
+images go to `screenshots/<device>/`, which git ignores. Google Play's 1024 × 500 feature graphic is made by hand.
+
 ## Before a public release
 
 - Tests on real phones (PROGRESS.md, Phone checklist) and a professional audit.

@@ -67,6 +67,8 @@ for n in "${@:-1 2 3 4 5}"; do for j in $n; do
     1)
       # Files asks before it replaces the backup of an earlier run, where Maestro can't see the question.
       [ "$PLATFORM" = ios ] && find ~/Library/Developer/CoreSimulator/Devices/"$DEVICE"/data/Containers/Shared -name 'logos-backup-*.lgb' -delete 2>/dev/null
+      # On Android the backups of earlier runs pile up in Documents.
+      [ "$PLATFORM" = android ] && adb shell 'rm -f /sdcard/Documents/logos-backup-*.lgb'
       run 1-join.yaml ;;
     2) run 2-pay.yaml -e KEY="$(value WALLET_A2_PKCS8)" -e SHOP="$(encoded "$(value FOUNDER_A_PUBLIC)")" ;;
     3) run 3-mint.yaml -e KEY="$(value FOUNDER_A_PKCS8)" -e SHOP="$(value WALLET_A2_PUBLIC)" ;;

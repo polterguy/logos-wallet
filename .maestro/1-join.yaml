@@ -23,19 +23,33 @@ name: 1 Join an economy
 - tapOn: 'Save encrypted backup'
 - runFlow: parts/unlock.yaml
 - runFlow: parts/unlock.yaml
-# The share sheet belongs to the phone. Android can't tell a save from a close, so closing it counts as saved.
-- extendedWaitUntil:
-    visible: '.*logos-backup-.*'
-    timeout: 30000
+# Android saves through the phone's folder picker, and the app reads the copy back before it counts as saved. The
+# picker opens at the top of the phone's storage, which Android won't let an app use, so pick Documents.
 - runFlow:
     when:
       platform: Android
     commands:
-      - back
+      - extendedWaitUntil:
+          visible: 'USE THIS FOLDER'
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: 'Can.t use this folder'
+          commands:
+            - tapOn: 'Documents'
+            - extendedWaitUntil:
+                visible: 'Files in Documents'
+                timeout: 10000
+      - tapOn: 'USE THIS FOLDER'
+      - tapOn: '^(ALLOW|Allow)$'
+# On iOS the share sheet belongs to the phone.
 - runFlow:
     when:
       platform: iOS
     commands:
+      - extendedWaitUntil:
+          visible: '.*logos-backup-.*'
+          timeout: 30000
       # 'Save to Files'. Maestro sees it, but with a place relative to the sheet, so a tap by name lands above it.
       - waitForAnimationToEnd
       - tapOn:
