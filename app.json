@@ -59,6 +59,8 @@
       "react-native-quick-crypto",
       "./plugins/with-release-signing"
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": { "typedRoutes": false },
+    "owner": "ainiro",
+    "extra": { "eas": { "projectId": "98a45b4c-d810-4a1d-8d16-6674330d0c40" } }
   }
 }

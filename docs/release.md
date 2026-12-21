@@ -27,6 +27,7 @@ track, with worthless test currency. A public release also needs tests on real p
 | ------------- | ----------------------------------------------------------------- | ---------------------------- |
 | `development` | The development build, with the dev client                        | Changing code on a phone     |
 | `preview`     | A release build: an APK on Android, ad hoc on iOS                 | Testers outside the stores   |
+| `simulator`   | `preview` as an iOS simulator app, built on EAS                   | Store screenshots on a Mac without Xcode 26 |
 | `production`  | A store build: an app bundle on Android; build numbers go up by themselves | TestFlight and Google Play |
 
 `EXPO_NO_DOTENV=1` is set in every profile, as in the npm scripts, so `.env.local` never goes into a build.
