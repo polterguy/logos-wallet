@@ -1,4 +1,4 @@
-# Screenshots, step 2: the screens for the store listing, saved as PNG files in OUT at the device's own size.
+# Screenshots, step 2: the screens for the store listing, saved as PNG files at the device's own size.
 appId: io.ainiro.logoswallet
 name: Screenshots 2 Capture
 ---
@@ -11,20 +11,20 @@ name: Screenshots 2 Capture
 # Charts and balances animate in, and the ledgers sync first.
 - waitForAnimationToEnd:
     timeout: 10000
-- takeScreenshot: ${OUT}/1-wallet
+- takeScreenshot: 1-wallet
 - tapOn: 'Receive'
 - extendedWaitUntil:
     visible: 'Copy the payment link'
     timeout: 20000
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/2-receive
+- takeScreenshot: 2-receive
 - tapOn: 'Back'
 - tapOn: 'Send'
 - extendedWaitUntil:
     visible: 'Send .*'
     timeout: 20000
 - waitForAnimationToEnd
-- takeScreenshot: ${OUT}/3-send
+- takeScreenshot: 3-send
 - tapOn: 'Back'
 - tapOn: 'Exchange'
 - extendedWaitUntil:
@@ -32,18 +32,18 @@ name: Screenshots 2 Capture
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 10000
-- takeScreenshot: ${OUT}/4-exchange
+- takeScreenshot: 4-exchange
 - tapOn: 'Govern'
 - extendedWaitUntil:
     visible: 'Proposals'
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 10000
-- takeScreenshot: ${OUT}/5-govern
+- takeScreenshot: 5-govern
 - tapOn: 'Ledger'
 - extendedWaitUntil:
     visible: 'Newest first'
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 10000
-- takeScreenshot: ${OUT}/6-ledger
+- takeScreenshot: 6-ledger

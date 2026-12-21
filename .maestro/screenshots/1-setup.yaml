@@ -1,9 +1,21 @@
-# Screenshots, step 1: a test wallet in both test economies. KEY comes from .env.local through scripts/screenshots.sh,
-# which then marks the backup as saved, so the home screen shows no backup notice.
+# Screenshots, step 1: a new wallet, as a new user makes it, registered in both test economies. No test key is needed.
+# The backup is skipped with 'Later'; scripts/screenshots.sh then marks it as saved, so the home screen shows no
+# backup notice.
 appId: io.ainiro.logoswallet
 name: Screenshots 1 Set up
 ---
-- runFlow: ../parts/import-key.yaml
+- launchApp:
+    clearState: true
+- tapOn: 'Create a new wallet'
+- runFlow: ../parts/unlock.yaml
+- extendedWaitUntil:
+    visible: 'Key created'
+    timeout: 20000
+- tapOn: 'Continue to backup'
+- tapOn: 'Later'
+- extendedWaitUntil:
+    visible: 'Join your first economy'
+    timeout: 20000
 - runFlow:
     file: ../parts/add-economy.yaml
     env:
@@ -11,8 +23,16 @@ name: Screenshots 1 Set up
       SERVER: ${SERVER_A}
       NAME: 'Evangeline Test Economy'
 - runFlow:
+    file: ../parts/register.yaml
+    env:
+      NAME: 'Evangeline Test Economy'
+- runFlow:
     file: ../parts/add-economy.yaml
     env:
       ID: ${ID_B}
       SERVER: ${SERVER_B}
+      NAME: 'Evangeline Test Economy B'
+- runFlow:
+    file: ../parts/register.yaml
+    env:
       NAME: 'Evangeline Test Economy B'

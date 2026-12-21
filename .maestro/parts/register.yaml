@@ -1,0 +1,12 @@
+# Registers the wallet in the economy just added, as journey 1 does, and opens it.
+appId: io.ainiro.logoswallet
+---
+- tapOn: 'Register my wallet here'
+- tapOn:
+    id: 'confirm-sign'
+- runFlow: unlock.yaml
+- extendedWaitUntil:
+    visible: 'Open ${NAME}'
+    timeout: 40000
+- tapOn: 'Open ${NAME}'
+- assertVisible: 'Holdings'

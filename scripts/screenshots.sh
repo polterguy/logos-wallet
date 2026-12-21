@@ -4,7 +4,8 @@
 #   scripts/screenshots.sh ios-phone ios-tablet     only these
 # Devices: IOS_PHONE (default "iPhone 16 Pro Max", 1320 × 2868, Apple's 6.9-inch size) and IOS_TABLET (default
 # "iPad Pro 13-inch (M4)", 2064 × 2752) are simulator names; android is the running emulator, unlocked with PIN.
-# Needs: maestro on the PATH (or MAESTRO=/path/to/maestro), .env.local, and the release build installed on each device.
+# Each device gets a new wallet, made as a new user makes it, so no test key is needed.
+# Needs: maestro on the PATH (or MAESTRO=/path/to/maestro), and the release build installed on each device.
 # On Android that build must be made with scripts/debuggable.gradle, as the script marks the backup as saved in the
 # app's database. Never ship that build.
 set -uo pipefail
@@ -16,9 +17,7 @@ IOS_TABLET=${IOS_TABLET:-iPad Pro 13-inch (M4)}
 PIN=${PIN:-1234}
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=${MAESTRO_DRIVER_STARTUP_TIMEOUT:-180000}
 export PATH="$PWD/scripts/ios-runner:$PATH"
-KEY=$(grep '^LOGOS_TEST_FOUNDER_A_PKCS8=' .env.local 2>/dev/null | cut -d= -f2-)
-[ -n "$KEY" ] || { echo "Put LOGOS_TEST_FOUNDER_A_PKCS8 in .env.local first"; exit 1; }
-COMMON=(-e PIN="$PIN" -e KEY="$KEY"
+COMMON=(-e PIN="$PIN"
   -e ID_A=700f9bda294d40fe990ce79c036e625391355e8f737044ae4f71dbe9114ac953 -e SERVER_A=https://evangeline-team.us.ainiro.io/magic/modules/logos/v1
   -e ID_B=8ad57f8b6194a26f1af4b208039706470701fbc71ef02577929c43b9728874c8 -e SERVER_B=https://app.ainiro.io/magic/modules/logos/v1)
 TMP=$(mktemp -d)
@@ -26,7 +25,7 @@ FACES=
 trap 'rm -rf "$TMP"; [ -n "$FACES" ] && kill "$FACES" 2>/dev/null' EXIT
 MARK="insert or replace into settings (key, value) values ('backup-at', strftime('%s', 'now')), ('backup-stale', 'no');"
 
-# Maestro's debug output can hold the key it typed, so it goes to a folder that is deleted afterwards.
+# Maestro's debug output goes to a folder that is deleted afterwards.
 flow() {
   local device=$1 file=$2
   shift 2
@@ -35,6 +34,14 @@ flow() {
     grep -E 'FAILED|Assertion|Element not found|Error|Exception' "$TMP/log" | grep -v MIGH | head -5
     return 1
   fi
+}
+
+# Maestro saves screenshots only inside its own output folder, a few folders deep, so they are moved up from there.
+capture() {
+  local device=$1 folder=$2
+  rm -rf "$TMP/out" "screenshots/$folder" && mkdir -p "screenshots/$folder" &&
+    flow "$device" 2-capture.yaml --test-output-dir "$TMP/out" &&
+    find "$TMP/out" -path '*takeScreenshot*' -name '*.png' -exec mv {} "screenshots/$folder/" \;
 }
 
 ios() {
@@ -55,7 +62,7 @@ ios() {
   if flow "$udid" 1-setup.yaml; then
     xcrun simctl terminate "$udid" $APP 2>/dev/null
     sqlite3 "$(find "$(xcrun simctl get_app_container "$udid" $APP data)" -name logos.db | head -1)" "$MARK" &&
-      mkdir -p "screenshots/$folder" && flow "$udid" 2-capture.yaml -e OUT="$PWD/screenshots/$folder" && ok=1
+      capture "$udid" "$folder" && ok=1
   fi
   kill "$FACES" 2>/dev/null
   FACES=
@@ -84,7 +91,7 @@ android() {
       adb exec-out run-as $APP cat $db-wal >"$TMP/logos.db-wal" 2>/dev/null
       sqlite3 "$TMP/logos.db" "$MARK" && adb push "$TMP/logos.db" /data/local/tmp/logos.db >/dev/null &&
         adb shell "run-as $APP sh -c 'rm -f $db-wal $db-shm; cat /data/local/tmp/logos.db > $db'; rm /data/local/tmp/logos.db" &&
-        mkdir -p screenshots/android && flow "$serial" 2-capture.yaml -e OUT="$PWD/screenshots/android" && ok=1
+        capture "$serial" android && ok=1
     else
       echo "Can't reach the app's database: install a build made with scripts/debuggable.gradle"
     fi
