@@ -66,7 +66,7 @@ export function QrScanner({
                 />
               }
             >
-              It only looks for codes. Nothing is recorded or sent.
+              It only looks for codes. No pictures are saved or sent.
             </EmptyState>
           </View>
         )}

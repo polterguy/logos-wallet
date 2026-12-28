@@ -1,14 +1,14 @@
 # Logos Wallet privacy policy
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 Logos Wallet is an app for holding, sending and trading the currencies of LOGOS economies, which are currencies run by
 communities. It is published by AINIRO.IO LTD, House 5, 6 Afroditis, Voroklini Tourist Area 7041, Cyprus ("we").
 Questions about this policy go to thomas@ainiro.io.
 
-The short version: we don't collect anything about you. The app has no account with us, no analytics, no advertising
-and no tracking. What you do in an economy is sent only to that economy's own servers, and a LOGOS ledger is public by
-design.
+The short version: the app sends nothing about you to us, unless you use an economy that we host. It has no account with
+us, no advertising and no tracking. What you do in an economy is sent only to LOGOS servers, and a LOGOS ledger is public
+by design. On Android, the QR scanner is made by Google and sends Google technical data about how it works.
 
 ## What stays on your phone
 
@@ -20,14 +20,14 @@ design.
 | Your settings, badges and the state of your trades      | The app's own storage                                                       |
 | If you run a LOGOS server: your username and sign-in ticket | The ticket in the Keychain or Keystore, the username in the app's storage |
 
-None of this is sent to us. The Android app turns off Android's automatic cloud backup, so its storage isn't copied to
+We don't receive any of this. The Android app turns off Android's automatic cloud backup, so its storage isn't copied to
 Google either.
 
 ## What goes to LOGOS servers
 
 Each economy lives on its own server, run by the community that runs that economy, or by someone it chose. The app
-talks only to the servers of the economies you add, and to the server addresses you type in. We don't run those servers,
-unless you add an economy that we host ourselves, such as our test economies.
+sends what you do only to the servers of the economies you add, and to the server addresses you type in. We don't run
+those servers, unless you add an economy that we host ourselves, such as our test economies.
 
 To show and check an economy, the app downloads its ledger. When you act in an economy, the app sends that server:
 
@@ -50,6 +50,22 @@ to the people who run it. Their own privacy terms apply.
 If you sign in as the operator of a LOGOS server, the app sends your username and password to that server, and only to
 it, to get a sign-in ticket.
 
+## What goes to Google on Android
+
+To read QR codes, the Android app uses ML Kit, a scanner made by Google. The scanner works on your phone, and Google says
+it doesn't send the camera's pictures, or what is in a code, to Google. It does send Google technical data, for
+diagnostics and usage analytics:
+
+- the phone's maker and model, and its Android version;
+- the app's name and version;
+- an identifier for the device or for this installation of the app;
+- how the scanner ran: for example that it started or found a code, how long it took, its settings and any errors.
+
+We don't receive this data, and we know of no way to turn it off. Google describes it in its
+[ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure), and the
+[Google privacy policy](https://policies.google.com/privacy) applies to it. The iPhone and iPad app uses Apple's own
+scanner instead.
+
 ## Backups
 
 You can make a backup of your keys. The app encrypts it on your phone with a passphrase that only you know, and you
@@ -59,7 +75,8 @@ the passphrase. There is no way for us to recover it for you.
 
 ## Permissions
 
-- **Camera**, to scan the QR codes of payments, economies and trades. Pictures aren't saved or sent anywhere.
+- **Camera**, to scan the QR codes of payments, economies and trades. Pictures aren't saved or sent anywhere. See
+  "What goes to Google on Android" for the scanner itself.
 - **Face ID, Touch ID, fingerprint or passcode**, to confirm payments and votes. Your phone checks this itself. The app
   never sees your face or fingerprint, only whether the check passed.
 - **Network**, to reach the servers of your economies.
@@ -68,8 +85,9 @@ the passphrase. There is no way for us to recover it for you.
 
 ## What we don't do
 
-We don't collect personal data through the app. We don't use analytics, crash reporting, advertising or tracking, we
-don't sell or share data, and we don't combine anything with data from other apps or websites.
+We don't build a profile of you. The app itself sends us no analytics and no crash reports, though Apple and Google may
+show us install numbers, and crash reports from phones whose owners agreed to share them. We don't use advertising or
+tracking, we don't sell data, and we don't combine anything with data from other apps or websites.
 
 ## Deleting your data
 
@@ -84,9 +102,9 @@ The app isn't meant for children under 13, and we don't knowingly let them use i
 
 ## Your rights
 
-Data protection law, such as the GDPR, may give you rights to see, correct or delete personal data held about you. We
-don't hold any through the app. For data on a LOGOS server, contact the people who run that economy. You can also
-complain to your data protection authority.
+Data protection law, such as the GDPR, may give you rights to see, correct or delete personal data held about you. The
+only data we hold through the app is what the economies we host keep. For data on a LOGOS server, contact the people who
+run that economy. You can also complain to your data protection authority.
 
 ## Changes
 

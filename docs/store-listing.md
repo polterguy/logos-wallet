@@ -59,7 +59,7 @@ first (its GitHub page works) and give that URL to both stores.
 > People who run a LOGOS server can create an economy and manage it from the app too.
 >
 > PRIVATE BY DESIGN
-> No account, no ads, no analytics, no tracking. The app talks only to the servers of the economies you add.
+> No account, no ads, no tracking. What you do in an economy goes only to LOGOS servers, never to an advertiser.
 >
 > OPEN SOURCE
 > The app and the LOGOS protocol are open source, so anyone can check how they work.
@@ -75,7 +75,8 @@ first (its GitHub page works) and give that URL to both stores.
 
 **Short description** (80): `Hold, send and trade community currencies. Your phone checks every ledger.`
 
-**Full description** (4000): the App Store description above. Play allows the same text.
+**Full description** (4000): the App Store description above, but with "your fingerprint, face or screen lock"
+instead of "Face ID, Touch ID or your passcode".
 
 **Content rating:** fill in the IARC questionnaire: no violence, no user-generated content shown to others, no
 gambling. Say yes to "digital purchases or currency exchange" only if the questionnaire asks about trading currencies.
@@ -114,9 +115,40 @@ AINIRO's servers do keep their public key and transactions. If AINIRO runs econo
 instead: Financial Info, "Other financial info" (transactions), linked to the user's public key, used for App
 Functionality, not used for tracking.
 
-**Google Play Data safety:** no data collected and no data shared, with the same exception. Under "security practices",
-say data is encrypted in transit (every server address must be https) and that people can ask for deletion, which for
-the app means removing economies or deleting the app.
+**Google Play Data safety (draft, not submitted):** the app does collect data by Google's definition, which is wider than
+Apple's: anything that leaves the phone counts, even when it goes to someone else's server or is sent by a library.
+
+Data collection and security:
+
+| Question                                         | Answer                                             | Why                                                                                                          |
+| ------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Collects or shares any of the required types?    | Yes                                                | See the next table                                                                                           |
+| All of it encrypted in transit?                  | Yes                                                | `isServerUrl` refuses anything but https, and Google says ML Kit uses HTTPS                                  |
+| Methods of account creation                      | My app does not allow users to create an account   | A wallet is a key made on the phone, not an account with us                                                  |
+| Can users log in with accounts created outside?  | Yes, "Other"                                       | Someone who runs a LOGOS server signs in with that server's username and password                            |
+| A way to ask for deletion? (optional)            | No                                                 | A ledger entry can't be deleted, by us or by the person                                                      |
+
+Data types. Everything not listed here is No. None of it is processed only ephemerally.
+
+| Type                                               | What it is                                                                    | Collected | Shared | Required or optional | Purpose           |
+| -------------------------------------------------- | ----------------------------------------------------------------------------- | --------- | ------ | -------------------- | ----------------- |
+| Personal info: User IDs                            | The public key, and a server operator's username                              | Yes       | Yes    | Required             | App functionality |
+| Financial info: Purchase history                   | Transfers and trades. Google's definition includes "transactions"             | Yes       | Yes    | Required             | App functionality |
+| Financial info: Other financial info               | Amounts in trade locks and mint proposals                                     | Yes       | Yes    | Required             | App functionality |
+| App activity: Other user-generated content         | The reason an elder writes on a proposal                                      | Yes       | Yes    | Optional             | App functionality |
+| App activity: Other actions                        | Elders' votes and checkpoint signatures                                       | Yes       | Yes    | Optional             | App functionality |
+| App activity: App interactions                     | ML Kit: scanner events, such as started or detected                           | Yes       | Yes    | Required             | Analytics         |
+| App info and performance: Diagnostics              | ML Kit: phone model, Android version, app version, latency, error codes       | Yes       | Yes    | Required             | Analytics         |
+| Device or other IDs                                | ML Kit: an identifier for the device or for this installation                 | Yes       | Yes    | Required             | Analytics         |
+
+- **ML Kit** is Google's QR scanner, which `expo-camera` uses on Android. Google says it sends the data above for
+  "diagnostics and usage analytics", doesn't send the pictures or what they contain, and documents no way to turn it off
+  ([disclosure](https://developers.google.com/ml-kit/android-data-disclosure)). Without ML Kit the last three rows go
+  away. On iOS, `expo-camera` reads QR codes with Apple's own framework.
+- **Shared is Yes** because LOGOS servers belong to other people and a ledger is public. Google exempts sharing that a
+  person starts and expects, so No could be defended for the first five rows, but "no data shared" would mislead people.
+- **IP addresses** have no type of their own. The app doesn't use them to work out a location, so no location is declared.
+- **Backups** are saved where the person chooses, encrypted with their passphrase, so they aren't declared.
 
 **Encryption (App Store export compliance):** `app.json` declares `usesNonExemptEncryption: false`. The app uses
 encryption to sign transactions and to encrypt the user's own backup. That is usually exempt, but have it confirmed
