@@ -25,6 +25,14 @@ export function AboutScreen() {
           subtitle="github.com/polterguy/logos"
           onPress={() => void Linking.openURL('https://github.com/polterguy/logos')}
         />
+        <Row
+          icon="lock"
+          title="Privacy policy"
+          subtitle="What the app stores and sends"
+          onPress={() =>
+            void Linking.openURL('https://github.com/polterguy/logos-wallet/blob/main/docs/privacy-policy.md')
+          }
+        />
       </ListCard>
       <Notice tone="accent" icon="shield">
         The app talks only to the servers of the economies you add. It has no accounts, no tracking and no
