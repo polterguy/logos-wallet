@@ -32,8 +32,16 @@ track, with worthless test currency. A public release also needs tests on real p
 
 `EXPO_NO_DOTENV=1` is set in every profile, as in the npm scripts, so `.env.local` never goes into a build.
 
-On Android, `production` also sets `GRADLE_OPTS` to run fewer steps at once. With Expo's defaults, compiling the native
-code for four processor types next to R8 makes the 16 GB build machine kill Gradle ("daemon disappeared unexpectedly").
+On Android, `production` also sets `GRADLE_OPTS` to run fewer steps at once. Even so, Expo's 16 GB build machine loses
+Gradle ("daemon disappeared unexpectedly") while it compiles Skia's C++ code, most likely because it runs out of memory.
+Until that is solved, build on this Mac, which signs with the same key from Expo and doesn't use Expo's machines:
+
+```bash
+npx eas-cli build -p android --profile production --local --output dist/logos-wallet.aab
+```
+
+It needs `JAVA_HOME` (JDK 17) and `ANDROID_HOME`. The other way is Expo's 32 GB machine: a paid plan, and
+`"resourceClass": "large"` under `production.android`.
 
 ## Signing
 
