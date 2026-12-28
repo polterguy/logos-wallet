@@ -32,6 +32,9 @@ track, with worthless test currency. A public release also needs tests on real p
 
 `EXPO_NO_DOTENV=1` is set in every profile, as in the npm scripts, so `.env.local` never goes into a build.
 
+On Android, `production` also sets `GRADLE_OPTS` to run fewer steps at once. With Expo's defaults, compiling the native
+code for four processor types next to R8 makes the 16 GB build machine kill Gradle ("daemon disappeared unexpectedly").
+
 ## Signing
 
 **With EAS (recommended).** The first `production` build asks to make the Android upload key and the iOS certificates,
