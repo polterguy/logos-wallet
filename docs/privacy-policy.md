@@ -1,10 +1,10 @@
 # Logos Wallet privacy policy
 
-Last updated: [date of publication]
+Last updated: 28 December 2026
 
 Logos Wallet is an app for holding, sending and trading the currencies of LOGOS economies, which are currencies run by
-communities. It is published by [AINIRO legal company name], [registered address] ("we"). Questions about this policy go
-to [privacy contact email].
+communities. It is published by AINIRO.IO LTD, House 5, 6 Afroditis, Voroklini Tourist Area 7041, Cyprus ("we").
+Questions about this policy go to thomas@ainiro.io.
 
 The short version: we don't collect anything about you. The app has no account with us, no analytics, no advertising
 and no tracking. What you do in an economy is sent only to that economy's own servers, and a LOGOS ledger is public by
