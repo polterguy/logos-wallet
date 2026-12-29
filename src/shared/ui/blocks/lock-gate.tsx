@@ -29,8 +29,9 @@ export function LockGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void biometricName().then(setName);
-    // Nothing to protect before there is a key.
-    if (!hasMainKey()) setUnlocked(true);
+    // Nothing to protect before there is a key. With one, a new window starts locked: Android can close the window on
+    // Back and keep the app running, so an earlier unlock may still be in the session.
+    setUnlocked(!hasMainKey());
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'background') left.current = Date.now();
       else if (s === 'active' && left.current) {

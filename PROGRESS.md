@@ -118,6 +118,8 @@ Run on 17 December 2026 with React Native Reusables in, on the **release builds*
 - **The app could say "Nothing left your wallet" when it had.** This happened if a server accepted a payment and went down before the app could check. Now only a clear refusal counts as not sent, and an uncertain trade is never forgotten.
 - The app could turn Light by itself while the share sheet was open, and the iOS status bar was dark on dark in release builds.
 - With very large text, the Contacts button ran off the screen and tab names broke in the middle. Both now wrap.
+- Android: after Back closed the window of an app opened from a link, opening it again showed an empty screen until it was force-closed. The session still said unlocked, so neither the lock nor the app was drawn. A new window now starts locked and asks again.
+- Small tablets: beside an elder's three buttons in Govern, the economy switcher was squeezed into a tall, empty pill. The buttons now move to a second line. (Yoga ignores `basis-*` when a row has a single flexible child, so the wrap depends on `min-w-40`.)
 
 ## Not tested
 

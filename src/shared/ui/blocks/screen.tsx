@@ -99,11 +99,17 @@ export function Screen({
         />
         <View style={{ paddingTop: insets.top }}>
           {header || title || right ? (
-            <View className={cn('min-h-header flex-row items-center gap-2 px-4 py-1', column)}>
+            <View
+              className={cn(
+                'min-h-header flex-row flex-wrap content-center items-center gap-2 px-4 py-1',
+                column,
+              )}
+            >
               {back ? (
                 <IconButton icon="back" label="Back" onPress={typeof back === 'function' ? back : goBack} />
               ) : null}
-              <View className="shrink grow">
+              {/* In a narrow pane the buttons move to a second line rather than squeeze the switcher. */}
+              <View className={cn('shrink grow', header ? 'min-w-40' : null)}>
                 {header ?? (
                   <>
                     <Text variant="heading" accessibilityRole="header">
@@ -113,7 +119,7 @@ export function Screen({
                   </>
                 )}
               </View>
-              {right ? <View className="flex-row items-center gap-2">{right}</View> : null}
+              {right ? <View className="ml-auto flex-row items-center gap-2">{right}</View> : null}
             </View>
           ) : null}
         </View>
