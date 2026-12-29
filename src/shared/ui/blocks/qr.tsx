@@ -4,7 +4,9 @@ import { Linking, Modal, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton, IconButton } from './action-button';
+import { AppIcon } from './app-icon';
 import { EmptyState } from './feedback';
+import { useToast } from '@/shared/stores/toast';
 import { Text } from '@/shared/ui/text';
 import { palettes } from '@/shared/ui/theme';
 
@@ -22,7 +24,10 @@ export function Qr({ value, size = 220, label }: Readonly<{ value: string; size?
   );
 }
 
-/** A full-screen scanner. `onScan` returns false to keep looking. */
+/**
+ * A full-screen scanner. `onScan` returns false to keep looking, after a toast that says why.
+ * The toast host is behind this modal, so the scanner shows the toast's words itself.
+ */
 export function QrScanner({
   open,
   title,
@@ -36,6 +41,7 @@ export function QrScanner({
 }) {
   const [permission, ask] = useCameraPermissions();
   const handled = useRef('');
+  const toast = useToast((s) => s.toast);
   return (
     <Modal
       visible={open}
@@ -51,7 +57,11 @@ export function QrScanner({
             onBarcodeScanned={({ data }) => {
               if (handled.current === data) return;
               handled.current = data;
-              if (onScan(data)) onClose();
+              if (onScan(data)) return onClose();
+              // Still pointing at it when the message is gone: say it again.
+              setTimeout(() => {
+                if (handled.current === data) handled.current = '';
+              }, 3000);
             }}
           />
         ) : (
@@ -77,6 +87,21 @@ export function QrScanner({
               {title}
             </Text>
           </View>
+          {toast ? (
+            <View
+              className="mx-4 flex-row items-center gap-3 rounded-card bg-sheet p-4"
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+            >
+              <AppIcon
+                name={toast.tone === 'err' ? 'x' : 'info'}
+                color={toast.tone === 'err' ? 'danger' : 'info'}
+              />
+              <Text variant="strong" className="shrink">
+                {toast.text}
+              </Text>
+            </View>
+          ) : null}
         </SafeAreaView>
       </View>
     </Modal>
