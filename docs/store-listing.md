@@ -154,11 +154,13 @@ Data types. Everything not listed here is No. None of it is processed only ephem
 - **IP addresses** have no type of their own. The app doesn't use them to work out a location, so no location is declared.
 - **Backups** are saved where the person chooses, encrypted with their passphrase, so they aren't declared.
 
-**Encryption (App Store export compliance):** `app.json` declares `usesNonExemptEncryption: true`. The app encrypts the
-user's own backup with standard algorithms (scrypt and AES-256-GCM) from its own libraries, not with the encryption in
-iOS. For each build, App Store Connect asks which encryption the app uses: answer standard algorithms, in addition to
-Apple's. Apple then wants a French encryption declaration, but only if the app is offered in France
-([Apple's table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+**Encryption (App Store export compliance):** `app.json` leaves `usesNonExemptEncryption` out on purpose. `false` would
+be wrong, and Apple refuses a build with `true` but no document code (error 90592, build 2). Without it, App Store
+Connect asks about encryption for each build. Build with `--non-interactive`, so EAS doesn't ask and write `false` into
+`app.json`. The app encrypts the user's own backup with standard algorithms (scrypt and AES-256-GCM) from its own
+libraries, not with the encryption in iOS, so answer: standard algorithms, in addition to Apple's. Apple then wants a
+French encryption declaration, but only if the app is offered in France ([Apple's
+table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
 So France is left out of the App Store countries until that declaration is approved.
 
 ## Still to decide
