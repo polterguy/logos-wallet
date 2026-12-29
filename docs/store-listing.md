@@ -115,7 +115,7 @@ AINIRO's servers do keep their public key and transactions. If AINIRO runs econo
 instead: Financial Info, "Other financial info" (transactions), linked to the user's public key, used for App
 Functionality, not used for tracking.
 
-**Google Play Data safety (draft, not submitted):** the app does collect data by Google's definition, which is wider than
+**Google Play Data safety (completed in Play Console on 29 December 2026, not yet sent for review):** the app does collect data by Google's definition, which is wider than
 Apple's: anything that leaves the phone counts, even when it goes to someone else's server or is sent by a library.
 
 Data collection and security:
@@ -127,6 +127,9 @@ Data collection and security:
 | Methods of account creation                      | My app does not allow users to create an account   | A wallet is a key made on the phone, not an account with us                                                  |
 | Can users log in with accounts created outside?  | Yes, "Other"                                       | Someone who runs a LOGOS server signs in with that server's username and password                            |
 | A way to ask for deletion? (optional)            | No                                                 | A ledger entry can't be deleted, by us or by the person                                                      |
+
+For "Other", the form asks how those accounts are created: "Optional, only for people who run their own LOGOS server. The
+account is created on that server, not in the app. All other users need no account."
 
 Data types. Everything not listed here is No. None of it is processed only ephemerally.
 
