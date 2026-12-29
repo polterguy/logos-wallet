@@ -145,7 +145,8 @@ it('writes the documented file format, with a new nonce each time, and refuses a
   });
   expect(a.cipher.nonce).not.toBe(b.cipher.nonce);
   expect((await open(JSON.stringify(a), PASS)).contents).toEqual(contents);
-  expect(() => openWith(JSON.stringify({ ...a, data: `A${a.data.slice(1)}` }), derived.key)).toThrow();
+  const changed = `${a.data[0] === 'A' ? 'B' : 'A'}${a.data.slice(1)}`;
+  expect(() => openWith(JSON.stringify({ ...a, data: changed }), derived.key)).toThrow(/doesn't open/);
   expect(() => openWith('{}', derived.key)).toThrow(/isn't a Logos/);
 });
 
