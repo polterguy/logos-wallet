@@ -106,14 +106,15 @@ file where reviewers can download it.
 
 ## Privacy answers
 
-**App Store "App Privacy": Data Not Collected.** Apple counts data as collected when it leaves the phone and the
-developer or its partners keep it. The app sends nothing to us. What it sends goes to the LOGOS servers that a person
-chooses to add, run by those economies.
+**App Store "App Privacy" (published in App Store Connect on 29 December 2026):** two types of data, both linked to the
+user, used only for App Functionality, and not used for tracking:
 
-The exception is the test economies, which AINIRO hosts. If a store reviewer or a person in the closed test uses them,
-AINIRO's servers do keep their public key and transactions. If AINIRO runs economies for real users later, declare
-instead: Financial Info, "Other financial info" (transactions), linked to the user's public key, used for App
-Functionality, not used for tracking.
+- **Identifiers, User ID:** the wallet's public key.
+- **Financial Info, Other Financial Info:** transfers and trades.
+
+Apple counts data as collected when it leaves the phone and the developer or its partners keep it. Most of what the app
+sends goes to LOGOS servers run by other people, but AINIRO hosts the test and review economies, and those servers keep
+the public keys and transactions of the people who use them.
 
 **Google Play Data safety (completed in Play Console on 29 December 2026, not yet sent for review):** the app does collect data by Google's definition, which is wider than
 Apple's: anything that leaves the phone counts, even when it goes to someone else's server or is sent by a library.
@@ -153,9 +154,12 @@ Data types. Everything not listed here is No. None of it is processed only ephem
 - **IP addresses** have no type of their own. The app doesn't use them to work out a location, so no location is declared.
 - **Backups** are saved where the person chooses, encrypted with their passphrase, so they aren't declared.
 
-**Encryption (App Store export compliance):** `app.json` declares `usesNonExemptEncryption: false`. The app uses
-encryption to sign transactions and to encrypt the user's own backup. That is usually exempt, but have it confirmed
-before the first submission.
+**Encryption (App Store export compliance):** `app.json` declares `usesNonExemptEncryption: true`. The app encrypts the
+user's own backup with standard algorithms (scrypt and AES-256-GCM) from its own libraries, not with the encryption in
+iOS. For each build, App Store Connect asks which encryption the app uses: answer standard algorithms, in addition to
+Apple's. Apple then wants a French encryption declaration, but only if the app is offered in France
+([Apple's table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+So France is left out of the App Store countries until that declaration is approved.
 
 ## Still to decide
 

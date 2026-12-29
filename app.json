@@ -11,7 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "io.ainiro.logoswallet",
-      "config": { "usesNonExemptEncryption": false },
+      "config": { "usesNonExemptEncryption": true },
       "infoPlist": {
         "NSFaceIDUsageDescription": "Logos Wallet uses Face ID to confirm payments and votes."
       }

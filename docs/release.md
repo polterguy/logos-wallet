@@ -127,6 +127,6 @@ images go to `screenshots/<device>/`, which git ignores. Google Play's 1024 × 5
 
 - Tests on real phones (PROGRESS.md, Phone checklist) and a professional audit.
 - A privacy policy URL, App Store "App Privacy" answers and Play "Data safety" form.
-- Play's Financial features declaration, and the export compliance answer for encryption: `app.json` says
-  `usesNonExemptEncryption: false`, but the app encrypts backups itself, so confirm the exemption applies.
+- Play's Financial features declaration, and the export compliance answer for encryption: see "Encryption" in
+  [store-listing.md](store-listing.md).
 - Screenshots for iPhone, iPad and Android phones, and an economy on a test server that App Review can join.
